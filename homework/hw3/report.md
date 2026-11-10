@@ -36,7 +36,7 @@ No, there is no missing information in the dataset. Every one of the 80 training
 
 The label of this dataset is the segmentation mask of each image, a 512 x 512 map where vessel pixels are 1 and background pixels are 0 after thresholding. It is worth mentioning that the classes are very imbalanced, as only about 8.74% of all pixels are vessels, which is why I did not rely on pixel accuracy (predicting all background would already give about 91%) and used Dice and IoU instead.
 
-![](figs/data_examples.png){width=6in}
+![](data_examples.png){width=6in}
 
 **How many percent of data will you use for training, validation, and testing?**
 
@@ -48,7 +48,20 @@ I converted the masks to binary by thresholding at 127 (above is vessel), since 
 
 # Step 2: Model
 
-STEP2_PLACEHOLDER
+I built the U-Net from scratch in PyTorch. Each encoder block has two 3 x 3 convolutions (each followed by BatchNorm and ReLU), then a 2 x 2 max-pool; the decoder uses a 2 x 2 transposed convolution (up-conv), concatenates the skip connection from the matching encoder block, and applies two more 3 x 3 convolutions, and a final 1 x 1 convolution gives one vessel logit per pixel, as in the U-Net from lecture 10. I used padding of 1, so the output is the same size as the input and the skip connections do not need cropping. The first block has 16 channels and the channels double after every pooling. The hyperparameters I changed were the number of blocks (2, 3 or 4 encoder/decoder blocks), whether BatchNorm is used, and the learning rate. All runs used 40 epochs, Adam and the same split, and were scored on the same 20 test images:
+
+| **Model** | **LR** | **Parameters** | **Val Dice** | **Test Dice** | **Test IoU** | **Time (s)** |
+|---|---|---|---|---|---|---|
+| U-Net 2 blocks | 0.001 | 117,361 | 0.8000 | 0.7969 | 0.6629 | 391 |
+| U-Net 2 blocks (no BN) | 0.001 | 117,041 | 0.7176 | 0.7202 | 0.5655 | 302 |
+| U-Net 3 blocks | 0.001 | 482,737 | 0.8061 | 0.8004 | 0.6675 | 472 |
+| U-Net 3 blocks (no BN) | 0.001 | 482,033 | 0.7415 | 0.7282 | 0.5756 | 407 |
+| U-Net 4 blocks | 0.001 | 1,942,577 | 0.8107 | 0.8039 | 0.6723 | 817 |
+| U-Net 4 blocks (no BN) | 0.001 | 1,941,105 | 0.7011 | 0.6946 | 0.5373 | 465 |
+| U-Net 4 blocks | 0.01 | 1,942,577 | 0.7939 | 0.7880 | 0.6513 | 533 |
+| U-Net 4 blocks | 0.0001 | 1,942,577 | 0.7267 | 0.7257 | 0.5698 | 517 |
+
+Adding blocks only helped a little (test Dice 0.7969, 0.8004 and 0.8039 for 2, 3 and 4 blocks with BatchNorm), even though the 4-block model has about 16 times as many parameters as the 2-block model. With only 20 test images, the 0.0070 difference between 2 and 4 blocks is small enough that I would take it with a grain of salt. Removing BatchNorm made a much bigger difference, dropping the test Dice by 0.0722 to 0.1093. None of the models overfit: the validation and test Dice are within about 0.01 of each other for every model, and the validation curves in Step 6 keep improving or stay flat instead of going back down. The models without BatchNorm and the 4-block model with LR 0.0001 underfit, since even their training Dice stayed low (about 0.68–0.71) after 40 epochs.
 
 # Step 3: Objective
 
@@ -62,11 +75,54 @@ Adam keeps a running average of each weight's gradients (like momentum) and of t
 
 # Step 5: Model Selection
 
-STEP5_PLACEHOLDER
+**Which model gives the best performance?**
+
+The 4-block U-Net with BatchNorm and a learning rate of 0.001 gives the best performance, with a test Dice of 0.8039 and a test IoU of 0.6723. I selected it because it also had the best validation Dice (0.8107), not because of its test score, to keep the test set unbiased. I used Dice and IoU instead of pixel accuracy, because only 8.74% of pixels are vessels, so a model that predicts no vessels at all would already be about 91% accurate. It is worth mentioning that the 3-block model was very close (0.8004) with about a quarter of the parameters and a little over half the training time (472s vs 817s), so it would be a reasonable choice if speed mattered more. This 4-block model's weights are the ones saved in `best_model_weights.pt` and used for the Kaggle submission.
+
+| **Model** | **Dice and IoU with normalization** | **Dice and IoU without normalization** |
+|---|---|---|
+| U-Net 2 blocks | Dice 0.7969, IoU 0.6629 | Dice 0.7202, IoU 0.5655 |
+| U-Net 3 blocks | Dice 0.8004, IoU 0.6675 | Dice 0.7282, IoU 0.5756 |
+| U-Net 4 blocks | Dice 0.8039, IoU 0.6723 | Dice 0.6946, IoU 0.5373 |
+
+Here "normalization" means BatchNorm layers after every convolution in the U-Net. The input images were standardized the same way in every run, so the only difference between the two columns is the BatchNorm layers. BatchNorm helped every depth, and it helped the deepest model the most. Without it, the models predicted no vessels at all (Dice 0) for the first 5 to 8 epochs before starting to learn, and the 4-block model without BatchNorm even collapsed back to almost 0 around epoch 11 before recovering (see the curves in Step 6). This matches the lecture's explanation that BatchNorm keeps each layer's inputs at a stable scale, which makes deeper networks easier and faster to train.
+
+**Have you experienced different learning rates?**
+
+Yes, I trained the best architecture (4 blocks with BatchNorm) with learning rates of 0.01, 0.001 and 0.0001:
+
+| | **LR: 0.01** | **LR: 0.001** | **LR: 0.0001** |
+|---|---|---|---|
+| **Test Dice** | 0.7880 | 0.8039 | 0.7257 |
+| **Test IoU** | 0.6513 | 0.6723 | 0.5698 |
+
+0.001 was the best. With 0.01, the validation Dice jumped around in the first 10 epochs (for example it dropped from 0.7332 at epoch 7 to 0.6116 at epoch 9) because the steps were too big, and it ended a bit lower at 0.7880. With 0.0001 the model learned too slowly and was still underfitting after 40 epochs, with a validation loss of about 1.12 compared to 0.43 for 0.001. One thing I noticed is that LR 0.01 ended with a lower validation loss (0.34) than LR 0.001 (0.43) but a lower Dice, so a lower loss did not always mean better masks after thresholding at 0.5, which is why I selected models by validation Dice and not by loss. All runs used a cosine schedule that lowers the learning rate during training, and with a longer budget it could be worth trying 0.0001 for more epochs or a warm-up.
+
+**How do you avoid overfit your model and underfit your model?**
+
+To avoid overfitting, I used data augmentation (random 256 x 256 crops, flips and 90° rotations), so the model rarely sees the exact same input twice even though there are only 64 training images, and I kept the weights from the epoch with the best validation Dice, which works like early stopping. I also checked the gap between validation and test Dice, which stayed within about 0.01 for every model, and the validation curves never turned back down. To avoid underfitting, I trained for 40 epochs with a learning rate that was large enough (0.001) to converge, and used BatchNorm, which was the biggest fix for underfitting in my results: the models without it stayed at a training Dice of about 0.68–0.71. Going from 2 to 4 blocks also gave the model a larger receptive field, so it can use more context around each pixel, which helped a little. The models still miss many of the thinnest capillaries (see Step 6), so they are slightly underfit on those, and training longer on a GPU could improve that.
 
 # Step 6: Model Demo
 
-STEP6_PLACEHOLDER
+**A. Show 4 test images with label and models prediction**
+
+The following figure shows 4 of the test images (Id 0, 5, 10 and 15), their labels, and the predicted masks from the U-Net with 2, 3 and 4 blocks (all with BatchNorm, LR 0.001), along with the Dice score for each prediction:
+
+![](demo_predictions.png){width=6.5in}
+
+All three models find the main vessels and most of the branches, and their predictions look very similar, which matches how close their Dice scores are. The difference is mostly in the thinnest capillaries, which all of the models miss or break into pieces, especially in test image 5 (Dice 0.7837 to 0.7922), where the label has many thin vessels near the center. The 4-block model has the best Dice on all four of these images, but only by up to about 0.01.
+
+Here are each model's performance plots (training and validation BCE + Dice loss on top, Dice on the bottom; solid lines are with BatchNorm and dashed lines are without):
+
+![](unet_curves.png){width=6.5in}
+
+The training Dice is lower than the validation Dice for every model because training is scored on augmented random crops, many of which are mostly background, while validation uses the full images, so it does not mean the model is doing better on unseen data.
+
+Here are the validation loss and Dice of the 4-block U-Net with each learning rate:
+
+![](lr_curves.png){width=6.5in}
+
+Screenshots of each model's training and testing iterations are in the `screenshots/` folder.
 
 # AI Usage and Reflection
 

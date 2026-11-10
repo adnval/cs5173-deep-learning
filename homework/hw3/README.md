@@ -12,7 +12,7 @@ classes), with no pre-defined U-Net library.
 | `submission.csv` | Kaggle submission (`Id`, `RLE`) |
 | `make_submission.py` | Provided script. `python make_submission.py pred_masks` rebuilds `submission.csv` from the PNG masks |
 | `screenshots/` | Training/testing logs for every model (per-epoch train/val loss and Dice, final test Dice/IoU) |
-| `figs/` | Plots used in the report |
+| `figs/`, `*.png` | Figures used in the report (data examples, curves, demo predictions) |
 
 ## How to run on Kaggle (GPU)
 1. Create a notebook, upload `ChuKevin_HW3Notebook.ipynb` (File → Import Notebook).
