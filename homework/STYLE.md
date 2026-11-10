@@ -5,6 +5,20 @@ Use this for drafting, reviewing, or explaining homework so it matches how Kevin
 Kevin's reports include an **AI Usage and Reflection** section with a share link to the AI chat,
 so AI help is disclosed. Help in a way he can stand behind: explain choices so he understands them.
 
+## Templates (`homework/templates/`)
+- `report_template.md`: the report skeleton (front matter + `# Step N` sections + standard
+  Data questions). Copy it to `homework/hwN/report.md`, fill it in, then build the .docx:
+  `python3 homework/templates/build_report.py homework/hwN/report.md homework/hwN/ChuKevin_HWNReport.docx`
+  - The output has the same cover page, fonts, headings, bold questions, inline-code style and
+    centered "Grid Table Light" tables as HW1/HW2.
+  - Needs `pandoc` (installed here).
+  - Check it by rendering: `soffice --headless --convert-to pdf`, then `pdftoppm`.
+  - Pandas-output screenshots come from Kevin's Kaggle notebook. Leave image placeholders
+    for him, or use saved plots.
+- `notebook_template.ipynb`: a Kaggle notebook skeleton with the HW2 section order and conventions.
+- `reference.docx`: the style reference used by the build script. Don't replace it with a raw
+  report: the original lacks pandoc's "Table" style, and tables render broken without it.
+
 ## How assignments are structured
 - Each homework is a **Kaggle competition** (e.g. `hw-1-uc-2026`) with `train.csv`, `test.csv`,
   and a sample submission. Work is done in a **Kaggle notebook** (GPU available on Kaggle; the cloud

@@ -15,6 +15,8 @@ classmate/tutor grounded in *this course's* lecture material.
 - `homework/STYLE.md` — **read before helping with any homework**: how assignments/reports are
   structured (Kaggle comp, `# Step N` sections, standard Data questions) and Kevin's writing and
   code style.
+- `homework/templates/` — report template (`report_template.md` → `.docx` via `build_report.py`,
+  matching HW1/HW2 formatting) and a Kaggle notebook skeleton. Use these when generating drafts.
 - `project/` — final project code, papers, and presentation material.
 
 ## Conventions
