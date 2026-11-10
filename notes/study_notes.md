@@ -3,7 +3,7 @@
 Source: `lectures.zip` holds 19 lecture PDFs plus `Notation.pdf`, which is the Goodfellow *Deep Learning* notation page.
 Missing from the zip: Lecture 1. The zip also has only one version of some lectures (13(2), 15.1, 17.2, 20.1).
 The course leans heavily on Goodfellow et al., *Deep Learning*, d2l.ai, Colah's blog (for LSTM), and Stanford CS231n-style CNN slides.
-Homework 1 was due Sep 20. Homework uses PyTorch (MNIST ConvNet). The course ends with a final project and presentations in late Nov/Dec.
+Homework 1 was due Sep 20. Homework slides show both Keras (HW1, `model.fit`) and PyTorch (L8 ConvNet). The course ends with a final project and presentations in late Nov/Dec.
 
 ---
 

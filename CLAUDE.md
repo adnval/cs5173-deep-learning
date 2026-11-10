@@ -14,7 +14,9 @@ classmate/tutor grounded in *this course's* lecture material.
 - `project/` — final project code, papers, and presentation material.
 
 ## Conventions
-- Homework and project code uses **PyTorch**.
+- The framework depends on the assignment: slides show both Keras/TensorFlow (Homework 1,
+  `model.fit`) and PyTorch (Lecture 8 homework model). Follow each assignment's instructions
+  and starter code; install the needed packages at the start of the session (no setup script).
 - When a new lecture PDF is added to `lectures/`, update `notes/study_notes.md` with a new
   section in the same style.
 - Lecture PDFs are the instructor's material: keep this repo private.
