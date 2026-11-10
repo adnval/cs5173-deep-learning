@@ -2,6 +2,10 @@
 # # HW3: Retina Blood Vessel Segmentation with U-Net (PyTorch)
 # U-Net is written from scratch below (no pre-defined U-Net). Run top to bottom. `test_model(...)`
 # at the end loads the saved weights and predicts the test set.
+#
+# **On Kaggle:** turn on the GPU accelerator, add the competition data (`hw-3-uc-2026`) and add the Canvas
+# zip as a dataset too. The competition data has no test masks, and they are needed for the Dice/IoU test
+# tables and the demo figure. Without them, training and `submission.csv` still work and those cells are skipped.
 
 # %% [markdown]
 # ## Importing Libraries and Configuration
@@ -16,16 +20,20 @@ from sklearn.model_selection import train_test_split
 warnings.filterwarnings("ignore")
 
 SEED = 67
-NUM_EPOCHS = 40          # epochs per model
-CROPS_PER_IMAGE = 2      # random 256x256 crops drawn from each training image per epoch
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+ON_GPU = device.type == "cuda"
+# A GPU (Kaggle) trains longer and wider U-Nets; the CPU settings keep the full run to about an hour.
+NUM_EPOCHS = 100 if ON_GPU else 40      # epochs per model
+CROPS_PER_IMAGE = 8 if ON_GPU else 2    # random 256x256 crops drawn from each training image per epoch
+BASE_CHANNELS = 32 if ON_GPU else 16    # channels in the first U-Net block, doubled after every pooling
 CROP_SIZE = 256
 BATCH_SIZE = 8
-BASE_CHANNELS = 16       # channels in the first U-Net block, doubled after every pooling
 LR = 1e-3                # default learning rate (Adam); other LRs are compared later
 THRESHOLD = 0.5          # probability -> binary vessel mask
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+use_amp = ON_GPU         # mixed precision on GPU only
+torch.backends.cudnn.benchmark = ON_GPU
 torch.manual_seed(SEED); np.random.seed(SEED)
-print(device)
+print(device, "| epochs", NUM_EPOCHS, "| crops/image", CROPS_PER_IMAGE, "| base channels", BASE_CHANNELS)
 
 # %% [markdown]
 # ## Loading the Dataset
@@ -44,17 +52,33 @@ def find_data_dir():
 
 DATA_DIR = find_data_dir()
 
+def find_test_mask_dir():
+    # test masks: from the Canvas zip (not part of the Kaggle competition data)
+    if os.environ.get("HW3_TEST_MASK_DIR"):
+        return os.environ["HW3_TEST_MASK_DIR"]
+    if os.path.isdir(f"{DATA_DIR}/test/mask"):
+        return f"{DATA_DIR}/test/mask"
+    hits = glob.glob("/kaggle/input/**/test/mask", recursive=True)
+    return hits[0] if hits else None
+
+TEST_MASK_DIR = find_test_mask_dir()
+print("data:", DATA_DIR, "| test masks:", TEST_MASK_DIR)
+
 def split_paths(split):
     # returns ids, image paths, mask paths (None if the split has no masks)
     csv_path = f"{DATA_DIR}/{split}.csv"
     if os.path.exists(csv_path):
         df = pd.read_csv(csv_path).sort_values("Id")
+        ids, image_paths = df["Id"].values, [f"{DATA_DIR}/{p}" for p in df["image_path"]]
         masks = [f"{DATA_DIR}/{m}" for m in df["mask_path"]] if "mask_path" in df else None
-        return df["Id"].values, [f"{DATA_DIR}/{p}" for p in df["image_path"]], masks
-    ids = sorted(int(os.path.splitext(f)[0]) for f in os.listdir(f"{DATA_DIR}/{split}/image") if f.endswith(".png"))
-    mask_dir = f"{DATA_DIR}/{split}/mask"
-    masks = [f"{mask_dir}/{i}.png" for i in ids] if os.path.isdir(mask_dir) else None
-    return np.array(ids), [f"{DATA_DIR}/{split}/image/{i}.png" for i in ids], masks
+    else:
+        ids = sorted(int(os.path.splitext(f)[0]) for f in os.listdir(f"{DATA_DIR}/{split}/image") if f.endswith(".png"))
+        image_paths = [f"{DATA_DIR}/{split}/image/{i}.png" for i in ids]
+        mask_dir = f"{DATA_DIR}/{split}/mask"
+        masks = [f"{mask_dir}/{i}.png" for i in ids] if os.path.isdir(mask_dir) else None
+    if masks is None and split == "test" and TEST_MASK_DIR:
+        masks = [f"{TEST_MASK_DIR}/{i}.png" for i in ids]
+    return np.array(ids), image_paths, masks
 
 def load_split(split):
     ids, image_paths, mask_paths = split_paths(split)
@@ -119,7 +143,8 @@ def to_tensor(images):
 
 X_all = to_tensor(train_images)
 Y_all = torch.tensor(train_masks).unsqueeze(1)
-X_train, Y_train = X_all[train_idx], Y_all[train_idx]
+# training data lives on the GPU (if any) so crops are cut there; 64 images x 512x512 is small
+X_train, Y_train = X_all[train_idx].to(device), Y_all[train_idx].to(device)
 X_val, Y_val = X_all[val_idx], Y_all[val_idx]
 X_test = to_tensor(test_images)
 Y_test = torch.tensor((test_masks_raw > 127).astype(np.float32)).unsqueeze(1) if test_masks_raw is not None else None
@@ -218,7 +243,9 @@ def predict_probs(model, X, batch_size=4):
     out = []
     with torch.no_grad():
         for i in range(0, len(X), batch_size):
-            out.append(torch.sigmoid(model(X[i:i + batch_size].to(device))).cpu())
+            with torch.autocast(device_type=device.type, enabled=use_amp):
+                logits = model(X[i:i + batch_size].to(device))
+            out.append(torch.sigmoid(logits.float()).cpu())
     return torch.cat(out)
 
 def evaluate(model, X, Y):
@@ -233,6 +260,7 @@ def train_model(model_name, lr=LR, num_epochs=NUM_EPOCHS, log_dir="screenshots")
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=num_epochs)
     steps_per_epoch = len(X_train) * CROPS_PER_IMAGE // BATCH_SIZE
+    grad_scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
     history = {"train_loss": [], "train_dice": [], "val_loss": [], "val_dice": []}
     best_val_dice, best_weights, log_lines, start = -1, None, [], time.time()
@@ -242,9 +270,11 @@ def train_model(model_name, lr=LR, num_epochs=NUM_EPOCHS, log_dir="screenshots")
         for _ in range(steps_per_epoch):
             xb, yb = random_crop_batch(X_train, Y_train, BATCH_SIZE)
             xb, yb = xb.to(device), yb.to(device)
-            logits = model(xb)
+            with torch.autocast(device_type=device.type, enabled=use_amp):
+                logits = model(xb).float()
             loss = bce_dice_loss(logits, yb)
-            optimizer.zero_grad(); loss.backward(); optimizer.step()
+            optimizer.zero_grad()
+            grad_scaler.scale(loss).backward(); grad_scaler.step(optimizer); grad_scaler.update()
             running_loss += loss.item()
             running_dice += dice_iou((logits.detach() > 0).float().cpu(), yb.cpu())[0]
         scheduler.step()
@@ -267,6 +297,8 @@ def train_model(model_name, lr=LR, num_epochs=NUM_EPOCHS, log_dir="screenshots")
     if Y_test is not None:
         _, result["test_dice"], result["test_iou"], result["test_probs"] = evaluate(model, X_test, Y_test)
         log_lines.append(f"TEST {model_name} | lr {lr} | dice {result['test_dice']:.4f} iou {result['test_iou']:.4f}")
+    else:
+        result["test_dice"] = result["test_iou"] = float("nan")  # no test masks attached
     print(f"done in {result['time']:.0f}s | best val dice {best_val_dice:.4f} | test dice {result.get('test_dice', float('nan')):.4f}"
           f" iou {result.get('test_iou', float('nan')):.4f}")
     save_log_screenshot(log_lines, f"{log_dir}/{model_name.replace(' ', '_').replace('(', '').replace(')', '')}_lr{lr}.png")
@@ -302,6 +334,8 @@ for lr in (1e-2, 1e-4):
 
 # %%
 pd.set_option("display.float_format", "{:.4f}".format)
+if Y_test is None:
+    print("No test masks found, so test Dice/IoU are NaN. Attach the Canvas zip (test/mask) to fill these tables.")
 rows = []
 for b in (2, 3, 4):
     with_bn, without_bn = results[(f"U-Net {b} blocks", LR)], results[(f"U-Net {b} blocks (no BN)", LR)]
@@ -349,19 +383,22 @@ plt.tight_layout(); plt.savefig("lr_curves.png", dpi=150); plt.show()
 # ## Model Demo: 4 Test Images with Label and Predictions
 
 # %%
-demo_models = ["U-Net 2 blocks", "U-Net 3 blocks", "U-Net 4 blocks"]
-demo_idx = [0, 5, 10, 15]
-fig, axes = plt.subplots(len(demo_idx), 2 + len(demo_models), figsize=(3 * (2 + len(demo_models)), 3 * len(demo_idx)))
-for row, i in enumerate(demo_idx):
-    panels = [(test_images[i], "Input", None), (Y_test[i, 0], "Label", "gray")]
-    for m in demo_models:
-        r = results[(m, LR)]
-        pred = (r["test_probs"][i:i + 1] > THRESHOLD).float()
-        panels.append((pred[0, 0], f"{m}\nDice {dice_iou(pred, Y_test[i:i + 1])[0]:.4f}", "gray"))
-    for col, (img, title, cmap) in enumerate(panels):
-        axes[row, col].imshow(img, cmap=cmap); axes[row, col].axis("off")
-        axes[row, col].set_title(f"test {test_ids[i]}: {title}" if col == 0 else title, fontsize=9)
-plt.tight_layout(); plt.savefig("demo_predictions.png", dpi=150); plt.show()
+if Y_test is None:
+    print("No test masks found: attach the Canvas zip to draw the demo with labels.")
+else:
+    demo_models = ["U-Net 2 blocks", "U-Net 3 blocks", "U-Net 4 blocks"]
+    demo_idx = [0, 5, 10, 15]
+    fig, axes = plt.subplots(len(demo_idx), 2 + len(demo_models), figsize=(3 * (2 + len(demo_models)), 3 * len(demo_idx)))
+    for row, i in enumerate(demo_idx):
+        panels = [(test_images[i], "Input", None), (Y_test[i, 0], "Label", "gray")]
+        for m in demo_models:
+            r = results[(m, LR)]
+            pred = (r["test_probs"][i:i + 1] > THRESHOLD).float()
+            panels.append((pred[0, 0], f"{m}\nDice {dice_iou(pred, Y_test[i:i + 1])[0]:.4f}", "gray"))
+        for col, (img, title, cmap) in enumerate(panels):
+            axes[row, col].imshow(img, cmap=cmap); axes[row, col].axis("off")
+            axes[row, col].set_title(f"test {test_ids[i]}: {title}" if col == 0 else title, fontsize=9)
+    plt.tight_layout(); plt.savefig("demo_predictions.png", dpi=150); plt.show()
 
 # %% [markdown]
 # ## Kaggle Submission and Saving the Best Weights
