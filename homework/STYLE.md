@@ -119,3 +119,11 @@ so AI help is disclosed. Help in a way he can stand behind: explain choices so h
   - SGD + Nesterov + OneCycle; LR 0.1 was usually best and 0.001 underfit.
   - Small factual slip: the report says pixel "0 is black, 255 is white". Kaggle's Digit Recognizer
     describes higher values as darker, i.e. ink. Watch for this in later image assignments.
+- **HW3** (retina vessel segmentation, U-Net from scratch, Dice/IoU):
+  - Data: 80 train + 20 test, 512×512 RGB; masks anti-aliased (threshold at 127); ~8.7% vessel pixels.
+  - Train on random 256×256 crops + flips/rot90, predict on full 512×512; BCE + Dice loss, Adam + cosine.
+  - CPU run (40 epochs, 16 base channels): 4 blocks + BatchNorm best by val (0.8107), test Dice 0.8039 / IoU 0.6723.
+    2/3 blocks close (0.7969 / 0.8004); no BatchNorm 7–11 Dice points worse; LR 0.001 > 0.01 > 0.0001.
+  - Submitted the CPU set. Kaggle: public 0.80225, private 0.80494.
+  - Gotchas: the competition data has only the CSVs (images and test masks come from the Canvas zip);
+    the official RLE is row-major (C order); `*.pt` is gitignored, so force-add the weights.
