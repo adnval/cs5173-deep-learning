@@ -14,7 +14,16 @@ classes), with no pre-defined U-Net library.
 | `screenshots/` | Training/testing logs for every model (per-epoch train/val loss and Dice, final test Dice/IoU) |
 | `figs/` | Plots used in the report |
 
-## How to run
+## How to run on Kaggle (GPU)
+1. Create a notebook, upload `ChuKevin_HW3Notebook.ipynb` (File → Import Notebook).
+2. Settings → Accelerator → GPU (T4 or P100).
+3. Add Input → the competition `hw-3-uc-2026`, and also the Canvas `train.zip`/`test.zip` uploaded as a
+   private dataset (needed only for the test masks used in the Dice/IoU tables and demo figure).
+4. Run All (or Save Version → Save & Run All). On GPU the notebook uses 100 epochs, 8 crops per image,
+   32 base channels and mixed precision. Outputs (`submission.csv`, `best_model_weights.pt`, `screenshots/`,
+   plots) end up in `/kaggle/working`. Submit `submission.csv` to the competition.
+
+## How to run locally
 1. Install: `pip install torch opencv-python-headless pandas scikit-learn matplotlib`
 2. Data: either the Kaggle competition data (`train.csv`, `test.csv`, `train_images/`, `train_masks/`,
    `test_images/`) or the Canvas zips unzipped into one folder (`train/image`, `train/mask`, `test/image`,
