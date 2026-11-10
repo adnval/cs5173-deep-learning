@@ -6,7 +6,7 @@ author: Kevin Chu
 All prompts below were sent to Claude Code (claude.ai/code) for this assignment, in order. Attached files are
 listed in brackets.
 
-Share link to the full conversation: **[TODO: paste your claude.ai share link]**
+Follow-up questions (shared conversation): <https://claude.ai/share/95808766-4360-485d-b3af-d603348dbe99>
 
 1. [HW3-1.pdf, test.zip, train.zip] Here is homework 3. Review everything and do the assignment for me.
 2. [sample_submission.csv, make_submission.py, train.csv, test.csv] I forgot to include these files for the homework as well.
@@ -37,3 +37,19 @@ Share link to the full conversation: **[TODO: paste your claude.ai share link]**
 27. U-Net 2 took my kaggle run 416s
 28. I ended up submitting the CPU version and submitted the submission.csv on kaggle and got a 0.80225 for public and 0.80494 for private
 29. can you give me a submission zip including everything that I need?
+30. why do i need the requiremnts.txt in the zip
+31. do i need the make submission py
+32. no need, just update on the repo if necessary
+33. what are some questions I could ask about this assignment?
+34. i meant to ask you
+35. i asked the first 5 questions, write me a reflection
+36. the reflection is only about your reponse to the first 5 questions
+37. https://claude.ai/share/95808766-4360-485d-b3af-d603348dbe99
+38. [Pasted the follow-up conversation below] write me a reflection
+
+**Follow-up questions** (in the shared conversation above):
+
+1. How does U-Net work?
+2. Explain how a 512x512 image flows through a 4-block U-Net, with the tensor shape at each step.
+3. Relating Dice and IoU scores.
+4. What are some reasons why training Dice is lower than validation Dice?
