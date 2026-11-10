@@ -45,32 +45,43 @@ print(device, "| epochs", NUM_EPOCHS, "| crops/image", CROPS_PER_IMAGE, "| base 
 # only used to score the models.
 
 # %%
-def find_data_dir():
-    if os.environ.get("HW3_DATA_DIR"):
-        return os.environ["HW3_DATA_DIR"]
-    hits = glob.glob("/kaggle/input/**/train.csv", recursive=True) + glob.glob("/kaggle/input/**/train/image", recursive=True)
-    if not hits:
-        return "data"
-    return os.path.dirname(hits[0]) if hits[0].endswith(".csv") else os.path.dirname(os.path.dirname(hits[0]))
+SEARCH_ROOTS = [os.environ["HW3_DATA_DIR"]] if os.environ.get("HW3_DATA_DIR") else ["data", "/kaggle/input"]
 
-DATA_DIR = find_data_dir()
+def list_inputs():
+    # used in error messages: shows which folders are available
+    return sorted({os.path.dirname(f) for r in SEARCH_ROOTS for f in glob.glob(f"{r}/**/*", recursive=True)})[:30]
+
+def find_data():
+    """Returns (DATA_DIR, CSV_DIR). CSV_DIR is None for the course-zip layout (train/image, train/mask, ...)."""
+    for root in SEARCH_ROOTS:
+        hits = sorted(glob.glob(f"{root}/**/train/image", recursive=True))
+        if hits:
+            return os.path.dirname(os.path.dirname(hits[0])), None
+    for root in SEARCH_ROOTS:
+        for csv in sorted(glob.glob(f"{root}/**/train.csv", recursive=True)):
+            first_image = pd.read_csv(csv)["image_path"].iloc[0]
+            # the images can live in a different folder than the CSV files
+            for base in [os.path.dirname(csv)] + sorted(glob.glob(f"{root}/**/", recursive=True)):
+                if os.path.exists(os.path.join(base, first_image)):
+                    return base.rstrip("/"), os.path.dirname(csv)
+    raise FileNotFoundError(f"No retina images found. Folders searched: {list_inputs()}")
+
+DATA_DIR, CSV_DIR = find_data()
 
 def find_test_mask_dir():
     # test masks (only in the course zip), used for scoring only
     if os.environ.get("HW3_TEST_MASK_DIR"):
         return os.environ["HW3_TEST_MASK_DIR"]
-    if os.path.isdir(f"{DATA_DIR}/test/mask"):
-        return f"{DATA_DIR}/test/mask"
-    hits = glob.glob("/kaggle/input/**/test/mask", recursive=True)
+    hits = [h for r in SEARCH_ROOTS for h in sorted(glob.glob(f"{r}/**/test/mask", recursive=True))]
     return hits[0] if hits else None
 
 TEST_MASK_DIR = find_test_mask_dir()
-print("data:", DATA_DIR, "| test masks:", TEST_MASK_DIR)
+print("images:", DATA_DIR, "| csv:", CSV_DIR, "| test masks:", TEST_MASK_DIR)
 
 def split_paths(split):
     # returns ids, image paths, mask paths (None if the split has no masks)
-    csv_path = f"{DATA_DIR}/{split}.csv"
-    if os.path.exists(csv_path):
+    csv_path = f"{CSV_DIR}/{split}.csv" if CSV_DIR else None
+    if csv_path and os.path.exists(csv_path):
         df = pd.read_csv(csv_path).sort_values("Id")
         ids, image_paths = df["Id"].values, [f"{DATA_DIR}/{p}" for p in df["image_path"]]
         masks = [f"{DATA_DIR}/{m}" for m in df["mask_path"]] if "mask_path" in df else None
@@ -83,10 +94,16 @@ def split_paths(split):
         masks = [f"{TEST_MASK_DIR}/{i}.png" for i in ids]
     return np.array(ids), image_paths, masks
 
+def read_image(path, flag=cv2.IMREAD_COLOR):
+    image = cv2.imread(path, flag)
+    if image is None:
+        raise FileNotFoundError(f"Could not read {path}. Folders available: {list_inputs()}")
+    return image
+
 def load_split(split):
     ids, image_paths, mask_paths = split_paths(split)
-    images = np.stack([cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2RGB) for p in image_paths])
-    masks = np.stack([cv2.imread(p, cv2.IMREAD_GRAYSCALE) for p in mask_paths]) if mask_paths else None
+    images = np.stack([cv2.cvtColor(read_image(p), cv2.COLOR_BGR2RGB) for p in image_paths])
+    masks = np.stack([read_image(p, cv2.IMREAD_GRAYSCALE) for p in mask_paths]) if mask_paths else None
     return np.array(ids), images, masks
 
 train_ids, train_images, train_masks_raw = load_split("train")
@@ -436,9 +453,9 @@ def rle_encode(binary):
 def test_model(weights_path="best_model_weights.pt", data_dir=None, out_dir="pred_masks"):
     """Loads the trained U-Net weights, predicts every test image, saves binary masks and
     submission.csv, and prints Dice/IoU if test masks are available."""
-    global DATA_DIR
-    if data_dir:
-        DATA_DIR = data_dir
+    global DATA_DIR, CSV_DIR
+    if data_dir:  # e.g. a folder with the course zip's train/ and test/ folders
+        DATA_DIR, CSV_DIR = data_dir, None
     checkpoint = torch.load(weights_path, map_location=device, weights_only=False)
     model = MODEL_BUILDERS[checkpoint["model_name"]]().to(device)
     model.load_state_dict(checkpoint["state_dict"])
