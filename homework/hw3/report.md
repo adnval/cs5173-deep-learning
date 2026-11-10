@@ -77,7 +77,7 @@ Adam keeps a running average of each weight's gradients (like momentum) and of t
 
 **Which model gives the best performance?**
 
-The 4-block U-Net with BatchNorm and a learning rate of 0.001 gives the best performance, with a test Dice of 0.8039 and a test IoU of 0.6723. I selected it because it also had the best validation Dice (0.8107), not because of its test score, to keep the test set unbiased. I used Dice and IoU instead of pixel accuracy, because only 8.74% of pixels are vessels, so a model that predicts no vessels at all would already be about 91% accurate. It is worth mentioning that the 3-block model was very close (0.8004) with about a quarter of the parameters and a little over half the training time (472s vs 817s), so it would be a reasonable choice if speed mattered more. This 4-block model's weights are the ones saved in `best_model_weights.pt` and used for the Kaggle submission.
+The 4-block U-Net with BatchNorm and a learning rate of 0.001 gives the best performance, with a test Dice of 0.8039 and a test IoU of 0.6723. I selected it because it also had the best validation Dice (0.8107), not because of its test score, to keep the test set unbiased. I used Dice and IoU instead of pixel accuracy, because only 8.74% of pixels are vessels, so a model that predicts no vessels at all would already be about 91% accurate. It is worth mentioning that the 3-block model was very close (0.8004) with about a quarter of the parameters and a little over half the training time (472s vs 817s), so it would be a reasonable choice if speed mattered more. This 4-block model's weights are the ones saved in `best_model_weights.pt` and used for the Kaggle submission. On Kaggle, this submission scored 0.80225 on the public leaderboard and 0.80494 on the private leaderboard, which is close to the 0.8039 I measured on the test set myself.
 
 | **Model** | **Dice and IoU with normalization** | **Dice and IoU without normalization** |
 |---|---|---|
@@ -126,9 +126,6 @@ Screenshots of each model's training and testing iterations are in the `screensh
 
 # AI Usage and Reflection
 
-<https://claude.ai/share/...>
+**[TODO before submitting: paste your claude.ai share link here]**
 
-<!-- Write this yourself: what you used Claude for, what you checked, and anything it got wrong.
-One real example from this session: its first draft of the submission encoder used column-major RLE,
-and only after you uploaded make_submission.py did it switch to the official row-major (C order) encoding.
-The prompts themselves are in ChuKevin_HW3Prompts.docx. -->
+**[TODO before submitting: write this paragraph yourself. Say what you used Claude for, what you checked yourself, and at least one thing it got wrong. One real example: its first submission encoder used column-major RLE, and only after I uploaded make_submission.py did it switch to the official row-major (C order) encoding. The prompts I used are in ChuKevin_HW3Prompts.docx.]**
