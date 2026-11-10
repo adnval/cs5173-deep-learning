@@ -10,13 +10,17 @@ classmate/tutor grounded in *this course's* lecture material.
 - `lectures/` — original slide PDFs (`CS5173_6073_LectureN.pdf`, `Notation.pdf` = Goodfellow
   notation). Many slides are image-only: `pdftotext` misses them, so render pages
   (`pdftoppm -r 60 -png`) and view them when detail matters.
-- `homework/` — one folder per assignment (`hw1/`, `hw2/`, …).
+- `homework/` — one folder per assignment (`hw1/`, `hw2/`, …) holding Kevin's submitted notebook,
+  report (.docx; read with `pandoc -t markdown`), and best weights.
+- `homework/STYLE.md` — **read before helping with any homework**: how assignments/reports are
+  structured (Kaggle comp, `# Step N` sections, standard Data questions) and Kevin's writing and
+  code style.
 - `project/` — final project code, papers, and presentation material.
 
 ## Conventions
-- The framework depends on the assignment: slides show both Keras/TensorFlow (Homework 1,
-  `model.fit`) and PyTorch (Lecture 8 homework model). Follow each assignment's instructions
-  and starter code; install the needed packages at the start of the session (no setup script).
+- HW1 and HW2 were both done in **PyTorch** on Kaggle notebooks, though slides also show Keras
+  (`model.fit`), so follow each assignment's instructions. This environment has no ML packages
+  pre-installed and no GPU: install what's needed at the start of a session (no setup script).
 - When a new lecture PDF is added to `lectures/`, update `notes/study_notes.md` with a new
   section in the same style.
 - Lecture PDFs are the instructor's material: keep this repo private.
