@@ -2,10 +2,6 @@
 # # HW3: Retina Blood Vessel Segmentation with U-Net (PyTorch)
 # U-Net is written from scratch below (no pre-defined U-Net). Run top to bottom. `test_model(...)`
 # at the end loads the saved weights and predicts the test set.
-#
-# **On Kaggle:** turn on the GPU accelerator, add the competition data (`hw-3-uc-2026`) and add the Canvas
-# zip as a dataset too. The competition data has no test masks, and they are needed for the Dice/IoU test
-# tables and the demo figure. Without them, training and `submission.csv` still work and those cells are skipped.
 
 # %% [markdown]
 # ## Importing Libraries and Configuration
@@ -21,7 +17,7 @@ warnings.filterwarnings("ignore")
 
 SEED = 67
 if torch.cuda.is_available():
-    device = torch.device("cuda")      # NVIDIA GPU (local or Kaggle)
+    device = torch.device("cuda")      # NVIDIA GPU
 elif torch.backends.mps.is_available():
     device = torch.device("mps")       # Apple-silicon GPU
 else:
@@ -44,9 +40,9 @@ print(device, "| epochs", NUM_EPOCHS, "| crops/image", CROPS_PER_IMAGE, "| base 
 
 # %% [markdown]
 # ## Loading the Dataset
-# On Kaggle, `train.csv`/`test.csv` give the image and mask paths (`train_images/`, `train_masks/`,
-# `test_images/`; no test masks). The course zip from Canvas uses `train/image`, `train/mask`, `test/image`,
-# `test/mask` instead. Both layouts are supported; locally set `HW3_DATA_DIR`.
+# Images and masks are read either from `train.csv`/`test.csv` (image and mask paths) or from the
+# `train/image`, `train/mask`, `test/image`, `test/mask` folders of the course zip. The test masks are
+# only used to score the models.
 
 # %%
 def find_data_dir():
@@ -60,7 +56,7 @@ def find_data_dir():
 DATA_DIR = find_data_dir()
 
 def find_test_mask_dir():
-    # test masks: from the Canvas zip (not part of the Kaggle competition data)
+    # test masks (only in the course zip), used for scoring only
     if os.environ.get("HW3_TEST_MASK_DIR"):
         return os.environ["HW3_TEST_MASK_DIR"]
     if os.path.isdir(f"{DATA_DIR}/test/mask"):
