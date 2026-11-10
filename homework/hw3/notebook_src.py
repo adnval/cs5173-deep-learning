@@ -20,18 +20,25 @@ from sklearn.model_selection import train_test_split
 warnings.filterwarnings("ignore")
 
 SEED = 67
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-ON_GPU = device.type == "cuda"
-# A GPU (Kaggle) trains longer and wider U-Nets; the CPU settings keep the full run to about an hour.
+if torch.cuda.is_available():
+    device = torch.device("cuda")      # NVIDIA GPU (local or Kaggle)
+elif torch.backends.mps.is_available():
+    device = torch.device("mps")       # Apple-silicon GPU
+else:
+    device = torch.device("cpu")
+ON_GPU = device.type in ("cuda", "mps")
+# A GPU trains longer and wider U-Nets; the CPU settings keep the full run to about an hour.
 NUM_EPOCHS = 100 if ON_GPU else 40      # epochs per model
 CROPS_PER_IMAGE = 8 if ON_GPU else 2    # random 256x256 crops drawn from each training image per epoch
+if os.environ.get("HW3_QUICK"):         # quick sanity check of the whole notebook (not for the report)
+    NUM_EPOCHS, CROPS_PER_IMAGE = 2, 1
 BASE_CHANNELS = 32 if ON_GPU else 16    # channels in the first U-Net block, doubled after every pooling
 CROP_SIZE = 256
 BATCH_SIZE = 8
 LR = 1e-3                # default learning rate (Adam); other LRs are compared later
 THRESHOLD = 0.5          # probability -> binary vessel mask
-use_amp = ON_GPU         # mixed precision on GPU only
-torch.backends.cudnn.benchmark = ON_GPU
+use_amp = device.type == "cuda"   # mixed precision on NVIDIA GPUs only
+torch.backends.cudnn.benchmark = use_amp
 torch.manual_seed(SEED); np.random.seed(SEED)
 print(device, "| epochs", NUM_EPOCHS, "| crops/image", CROPS_PER_IMAGE, "| base channels", BASE_CHANNELS)
 
@@ -243,7 +250,7 @@ def predict_probs(model, X, batch_size=4):
     out = []
     with torch.no_grad():
         for i in range(0, len(X), batch_size):
-            with torch.autocast(device_type=device.type, enabled=use_amp):
+            with torch.autocast(device_type="cuda" if use_amp else "cpu", enabled=use_amp):
                 logits = model(X[i:i + batch_size].to(device))
             out.append(torch.sigmoid(logits.float()).cpu())
     return torch.cat(out)
@@ -270,7 +277,7 @@ def train_model(model_name, lr=LR, num_epochs=NUM_EPOCHS, log_dir="screenshots")
         for _ in range(steps_per_epoch):
             xb, yb = random_crop_batch(X_train, Y_train, BATCH_SIZE)
             xb, yb = xb.to(device), yb.to(device)
-            with torch.autocast(device_type=device.type, enabled=use_amp):
+            with torch.autocast(device_type="cuda" if use_amp else "cpu", enabled=use_amp):
                 logits = model(xb).float()
             loss = bce_dice_loss(logits, yb)
             optimizer.zero_grad()
