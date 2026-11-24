@@ -152,6 +152,6 @@ And here is the validation Macro-F1 of every model for each learning rate, where
 
 # Step 7: AI Usage and Reflection
 
-<https://claude.ai/share/...>
+<https://claude.ai/share/5ab3dfb0-aed8-4eb5-832c-6fea5ac4ef98>
 
-I used Claude Code (Claude Opus) for this homework to set up the Python environment, write the PyTorch Geometric notebook, run the cross validation experiments and draft this report, and I checked the numbers against the notebook outputs. One thing it got wrong at first was the hardware: it installed the CPU version of PyTorch because my notes said there was no GPU, even though my computer has an RTX 4070 Ti SUPER, and I had to ask whether it was using the GPU. After switching, the cross validation runs that took over 30 minutes on CPU finished in about 10 minutes. It also had a bug where its first cross validation results were never saved because of a Windows file path, so those runs had to be redone. Another suggestion that did not work out was the tuned settings (LR 0.001, hidden size 256, no DropEdge): each single model looked about the same or slightly better, but the ensemble of them was worse (0.7305 vs 0.7512), so I kept the original settings. It also estimated the Kaggle score at 0.65 to 0.75 based on cross validation, and the real public score was 0.76831, a bit higher than expected but close to the 0.7512 cross validation estimate. My goal was at least 0.8, but from what I read, ENZYMES is a hard dataset and 0.8 is above most published results for graph neural networks on it, so I decided not to keep tuning on the public leaderboard and risk overfitting it.
+REFLECTION HERE
