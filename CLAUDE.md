@@ -22,7 +22,9 @@ classmate/tutor grounded in *this course's* lecture material.
 ## Conventions
 - HW1 and HW2 were both done in **PyTorch** on Kaggle notebooks, though slides also show Keras
   (`model.fit`), so follow each assignment's instructions. This environment has no ML packages
-  pre-installed and no GPU: install what's needed at the start of a session (no setup script).
+  (or Python) pre-installed: install what's needed at the start of a session (no setup script).
+  Kevin's local machine has an NVIDIA RTX 4070 Ti SUPER (16 GB), so install CUDA PyTorch
+  (e.g. `--index-url https://download.pytorch.org/whl/cu128`), not the CPU build.
 - When a new lecture PDF is added to `lectures/`, update `notes/study_notes.md` with a new
   section in the same style.
 - Lecture PDFs are the instructor's material: keep this repo private.
