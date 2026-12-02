@@ -17,8 +17,9 @@ are finished; the remaining work is the Group 12 **final project** (camera-LiDAR
   AI use is allowed in this course and Kevin discloses it himself.
 - **Teach in the course's frame**: answer concept questions with the course's framing and notation, cite the Lecture
   (e.g. "L10, p. 7"), and mark anything that goes beyond the slides as such.
-- **Lecture PDFs** (`lectures/`) are the instructor's material: the repo stays private. When a new Lecture PDF
-  arrives, add its notes file and index row (format in `notes/README.md`).
+- **The repo is public**: commit code, notes and course documents Kevin chose to keep here; keep credentials,
+  datasets and new personal info out. When a new Lecture PDF arrives, add its notes file and index row (format in
+  `notes/README.md`).
 - **Homework folders** are submitted records: read them and reuse their code, and leave the submitted files as they
   are.
 

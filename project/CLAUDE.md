@@ -22,8 +22,8 @@ Dropout during training (possibly extended to the camera) to see whether it buys
 | `Group12_AutonomousDriving_StudyReport.pdf` | The Study Report (IEEE format). The Final Report extends it |
 | `CS Department GPU.pdf` | How to use the department GPU servers. Summarized below |
 | `Presentation Tips.pdf` | Nature Careers article on posters ("Lead the poster parade", 2016). Summarized below |
+| `Group12_AutonomousDriving_StudyReport.tex` | LaTeX source of the Study Report (IEEEtran conference class, `thebibliography` refs `b1`-`b5`). The Final Report starts from this file |
 | `code/` | All project code lives here (create when the first code lands) |
-| LaTeX template | **Missing**: Kevin will add the instructor's template; the Final Report is written in it |
 
 ## Related Studies (from the Study Report, IEEE refs [1]-[5])
 | # | Model | Fusion Strategy | Venue | nuScenes test mAP / NDS |
@@ -35,7 +35,8 @@ Dropout during training (possibly extended to the camera) to see whether it buys
 | [5] | CMT (Yan et al.) | attention-based | ICCV 2023 | 72.0 / 74.1 |
 
 ## Final Report requirements (from the guidelines)
-- Same format as the Study Report, using the provided LaTeX template; **at least 3 pages**; one package per Group;
+- **Building the PDF**: no LaTeX toolchain is installed locally; compile on Overleaf, or install one (e.g. `tectonic`) if a local build is needed. Add new references as `ibitem{b6}` onward, in the Study Report's IEEE style.
+- Same format as the Study Report, using its LaTeX source (`Group12_AutonomousDriving_StudyReport.tex`); **at least 3 pages**; one package per Group;
   consistent citation style (IEEE, as in the Study Report).
 - Sections:
   1. Background (done)
@@ -51,7 +52,7 @@ Dropout during training (possibly extended to the camera) to see whether it buys
   member over five areas (meeting participation, related study, report, code, model training); a member far below
   their share loses that credit. Keep evidence of who did what (commits, meeting notes).
 
-## Roles (equal split, proposed by Kevin; confirm with the Group)
+## Roles (equal split, agreed)
 Everyone attends meetings, contributes their figure to the Poster, and writes the Method/Results paragraphs for their
 own workstream.
 

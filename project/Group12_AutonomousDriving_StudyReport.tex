@@ -1,0 +1,116 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+%Template version as of 6/27/2024
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Autonomous Driving: Sensor Fusion\\
+}
+
+\author{\IEEEauthorblockN{Chris Farah}
+\IEEEauthorblockA{
+\textit{University of Cincinnati}\\
+Cincinnati, USA \\
+farahca@mail.uc.edu}
+\and
+\IEEEauthorblockN{Colin Hill}
+\IEEEauthorblockA{
+\textit{University of Cincinnati}\\
+Cincinnati, USA \\
+hill4ci@mail.uc.edu}
+\and
+\IEEEauthorblockN{Cyrus Speicher}
+\IEEEauthorblockA{
+\textit{University of Cincinnati}\\
+Cincinnati, USA \\
+speichcj@mail.uc.edu}
+\and
+\IEEEauthorblockN{Jack Keller}
+\IEEEauthorblockA{
+\textit{University of Cincinnati}\\
+Cincinnati, USA \\
+kelle3jk@mail.uc.edu}
+\and
+\IEEEauthorblockN{Jason Galanie}
+\IEEEauthorblockA{
+\textit{University of Cincinnati}\\
+Cincinnati, USA \\
+galanije@mail.uc.edu}
+\and
+\IEEEauthorblockN{Kevin Chu}
+\IEEEauthorblockA{
+\textit{University of Cincinnati}\\
+Cincinnati, USA \\
+chukv@mail.uc.edu}
+}
+
+\maketitle
+
+\section{Introduction}
+Autonomous vehicles need to identify surrounding objects and understand road conditions to support driving decisions. This process, known as perception, includes tasks such as detecting vehicles and pedestrians and identifying drivable areas. Deep learning models use sensor measurements to learn representations of these surroundings. However, different sensors capture different types of information, making the effective combination of their measurements an important research problem~\cite{b1}.
+
+Sensor fusion combines information from multiple sensors to produce a more complete representation of the environment. Cameras capture detailed visual information useful for recognizing objects and road features, while light detection and ranging (LiDAR) sensors provide measurements of three-dimensional structure. These complementary capabilities motivate camera-LiDAR fusion, but integrating their outputs is challenging because images and point clouds represent the world differently. Transforming information between these representations can discard useful features or introduce spatial misalignment~\cite{b1}.
+
+Our group is interested in sensor fusion because it connects deep learning architecture design with the practical challenge of understanding complex driving environments. This report reviews selected models for autonomous-driving perception, focusing on how they extract, align, and combine sensor information. We compare their methodologies, published benchmark results, strengths, and limitations to identify design choices that could inform our project. BEVFusion provides one example through its use of a shared bird's-eye-view representation for camera and LiDAR features~\cite{b1}.
+
+\section{Related Studies}
+\subsection{BEVFusion}\label{BF}
+Liu et al. introduced BEVFusion to combine camera and LiDAR information for autonomous-driving perception~\cite{b1}. Cameras provide detailed visual information, while LiDAR captures three-dimensional geometry. Earlier fusion approaches can discard useful camera features when matching them to sparse LiDAR points. BEVFusion addresses this problem by bringing both sensors' features into a shared bird's-eye-view (BEV), or overhead, representation.
+
+The architecture uses separate encoders to extract camera and LiDAR features. It estimates depth to transform camera features into BEV space and converts LiDAR features into the same representation. The features are concatenated and processed by a convolutional BEV encoder. Task-specific output heads then perform 3D object detection or map segmentation. Optimized BEV pooling accelerates the camera view transformation~\cite{b1}.
+
+On the nuScenes test set, BEVFusion achieved 70.2\% mean average precision (mAP) and a 72.9\% nuScenes Detection Score (NDS), exceeding TransFusion by 1.3 percentage points on both metrics~\cite[Table~I]{b1}. Its strengths include competitive detection performance and support for multiple perception tasks. However, inaccurate camera depth estimates can misalign the sensor features~\cite{b1}. For our project, this suggests investigating how depth accuracy affects fusion performance.
+
+\subsection{TransFusion}\label{TF}
+Bai et al. introduced TransFusion to improve the robustness of camera-LiDAR fusion for 3D object detection in autonomous driving~\cite{b2}. Traditional fusion approaches typically rely on precise calibration to associate LiDAR points with image pixels, producing models sensitive to sensor misalignment or poor image conditions. TransFusion addresses these limitations through a transformer-based architecture that adaptively selects relevant image features rather than requiring fixed associations between sensors.
+
+The architecture uses separate convolutional backbones to extract LiDAR and camera features. A two-layer transformer decoder first generates initial 3D bounding box predictions from LiDAR features using object queries. The second layer uses an attention mechanism to incorporate relevant camera features, providing additional visual information for object detection. This soft-association approach allows the model to account for spatial uncertainty and reduce its dependence on precise sensor alignment~\cite{b2}.
+
+On the nuScenes test set, TransFusion achieved 68.9\% mean average precision (mAP) and a 71.1\% nuScenes Detection Score (NDS), outperforming the LiDAR variants by approximately 3.4 and 1.5 percent~\cite[Table~1]{b2}. The strengths of TransFusion are improved robustness in light of poor image quality or sensor misalignment. However, it is very reliant on LiDAR features which can limit performance when LiDAR measurements are degraded. TransFusion suggests that our project should examine if attention-based fusion improves robustness compared with methods that rely on a shared spatial representation.
+
+\subsection{PointPainting}\label{PP}
+Vora et al. developed the PointPainting method that adds camera semantics to LiDAR point clouds for 3D object detection~\cite{b3}. LiDAR point clouds give accurate range information but little texture information, while images have detailed texture and color information but have unreliable depth. Earlier fusion methods often performed worse than just using LiDAR in most benchmarks, which was the primary motivation for the design of this model.
+
+The model pipeline has three primary stages. First, an image segmentation network produces per-pixel class scores, followed by each LiDAR point being projected onto the image. The scores of each pixel are then appended to the point's features. The completed painted point cloud can then be fed into any LiDAR detector, with the authors testing PointPillars, VoxelNet, and PointRCNN~\cite{b3}. Since each of the stages are run in sequence, the segmentation scores from the previous image can be reused, and this only incurs a latency cost of 0.75 ms with the PointPillars architecture~\cite{b3}.
+
+Using the KITTI test set, Painted PointRCNN reached a mAP score of 69.86, which is an increase of 2.94 points over traditional PointRCNN~\cite[Table~2]{b3}. Using the nuScenes test set, Painted PointPillars+ had an improvement of 6.3 points in mAP score, going from 40.1 to 46.4, and an increase from 55.0 to 58.1 NDS~\cite[Table~4]{b3}. The method's primary strengths are in its consistent gains in detecting small objects, such as pedestrians, cyclists, and traffic cones. However, the quality of accurate detections depends on the segmentation quality, and the sequential design of the method cannot be trained end-to-end~\cite{b3}. For our project, how segmentation errors affect fusion accuracy should be considered.
+
+\subsection{DeepInteraction}\label{DI}
+Yang et al. introduced DeepInteraction to improve camera/LiDAR 3D object detection for autonomous driving~\cite{b4}. The model addresses the potential loss of useful sensor information when camera and LiDAR features are combined into a single representation. Its approach keeps separate representations so that each sensor's strengths can contribute throughout detection.
+
+The architecture takes multi-view camera images and LiDAR point clouds as inputs. Separate backbones extract image features and LiDAR bird's-eye-view features. An interaction encoder lets these features exchange information in both directions while keeping their representations separate. A decoder then alternates between the two representations to refine object predictions, producing object categories and 3D bounding boxes~\cite{b4}.
+
+On the nuScenes test set, DeepInteraction-base achieved 70.8\% mean average precision (mAP) and a 73.4\% nuScenes Detection Score (NDS), without test-time augmentation or model ensembling~\cite[Table~1]{b4}. Its main strength is preserving sensor-specific information while allowing both sensors to improve predictions. However, its evaluation focuses on nuScenes, so the results do not establish how well it generalizes to other driving environments. For our project, it provides a way to investigate whether keeping separate sensor representations offers advantages over BEVFusion's shared representation.
+
+\subsection{Cross Modal Transformer}\label{CMT}
+Yan et al. introduced the Cross Modal Transformer (CMT) as an end to end camera LiDAR detector for autonomous driving~\cite{b5}.  Methods such as BEVFusion explicitly transform camera features into a bird's eye view space, which depends on accurate depth estimation and adds computation.  CMT avoids this explicit view transformation by aligning both sensors' features implicitly through 3D position information.
+
+The architecture extracts image tokens and LiDAR point cloud tokens with separate backbones.  Coordinate encodings add 3D position information to the tokens from both sensors, so they share a common spatial reference.  Position guided object queries will then interact with both sets of tokens in a transformer decoder which would directly output object categories and 3D bounding boxes.  During training, the model will randomly drop LiDAR input which helps it keep working when LiDAR data is missing~\cite{b5}.
+
+On the nuScenes test set, CMT was able to achieve 72\% mAP and 74.1\% NDS as a single model~\cite[Table~1]{b5}.  The model is fast and will keep working even if the LiDAR sensor fails.  But its implicit alignment still assumes calibrated sensor positions and like other models, it is evaluated mainly on nuScenes.  For our project, CMT shows how fusing through position encodings compares with BEVFusion's shared representation and DeepInteraction's separate representation.
+
+\section{Relation to Our Approach}
+The five models we reviewed take three broad approaches to camera-LiDAR fusion. PointPainting fuses early, adding image segmentation scores to LiDAR points before detection~\cite{b3}. BEVFusion converts features from both sensors into one shared bird's-eye-view map~\cite{b1}. DeepInteraction keeps a separate representation for each sensor and lets them exchange information throughout the network~\cite{b4}. TransFusion and CMT both use transformer attention. TransFusion uses it to bring camera features into predictions that start from LiDAR~\cite{b2}, and CMT uses it to match tokens from both sensors through 3D position encodings~\cite{b5}. On the nuScenes test set, the newer models perform steadily better: NDS rises from 71.1\% for TransFusion~\cite{b2} to 72.9\% for BEVFusion~\cite{b1}, 73.4\% for DeepInteraction~\cite{b4}, and 74.1\% for CMT~\cite{b5}. PointPainting's 58.1\% NDS~\cite{b3} can't be compared directly with these, because it was added on top of an older and weaker LiDAR detector.
+
+Each model's main weakness is a single step that hurts the whole system if it goes wrong. BEVFusion relies on accurate camera depth estimates~\cite{b1}, TransFusion relies heavily on LiDAR~\cite{b2}, PointPainting is limited by the quality of its image segmentation~\cite{b3}, and CMT still assumes the sensors are correctly calibrated~\cite{b5}. Also, all five models are tested mainly on nuScenes data recorded under normal conditions, so their reported scores say little about performance when a sensor is noisy, misaligned, or missing. Our project builds on these studies in several ways. Like all five models, it will use a separate encoder for each sensor followed by a fusion stage. We will also evaluate on nuScenes using mAP and NDS, so our results can be compared with the published numbers.
+
+Our project differs in its goal. Rather than designing a new architecture to raise benchmark scores, we will study how robust each fusion strategy is. We plan to test the shared representation (BEVFusion), the separate representations (DeepInteraction), and attention-based fusion (TransFusion, CMT) when one sensor's input is degraded, for example through added depth error, calibration offsets, dropped LiDAR points, or low-quality images. CMT's practice of randomly dropping LiDAR during training~\cite{b5} also gives us a starting point for training methods that improve robustness, which we may extend to the camera as well. This focus addresses the main gap left by the reviewed studies which is knowing how much accuracy each fusion design keeps when the conditions it was built for no longer hold.
+
+\begin{thebibliography}{00}
+\bibitem{b1} Z. Liu, H. Tang, A. Amini, X. Yang, H. Mao, D. Rus, and S. Han, ``BEVFusion: Multi-task multi-sensor fusion with unified bird's-eye view representation,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2023, pp. 2774--2781, doi: 10.1109/ICRA48891.2023.10160968.
+\bibitem{b2} X. Bai, Z. Hu, X. Zhu, Q. Huang, Y. Chen, H. Fu, and C.-L. Tai, ``TransFusion: Robust LiDAR-camera fusion for 3D object detection with transformers,'' in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2022, pp. 1090--1099, doi: 10.1109/CVPR52688.2022.00116.
+\bibitem{b3} S. Vora, A. H. Lang, B. Helou, and O. Beijbom, ``PointPainting: Sequential fusion for 3D object detection,'' in \emph{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, Seattle, WA, USA, 2020, pp. 4603--4611, doi: 10.1109/CVPR42600.2020.00466.
+\bibitem{b4} Z. Yang, J. Chen, Z. Miao, W. Li, X. Zhu, and L. Zhang, ``DeepInteraction: 3D object detection via modality interaction,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 35, 2022.
+\bibitem{b5} J. Yan, Y. Liu, J. Sun, F. Jia, T. Wang, and X. Zhang, ``Cross modal transformer: Towards fast and robust 3D object detection,'' in \emph{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2023, pp. 18268--18278.
+\end{thebibliography}
+
+\end{document}
