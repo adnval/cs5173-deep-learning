@@ -22,6 +22,7 @@ Dropout during training (possibly extended to the camera) to see whether it buys
 | `Group12_AutonomousDriving_StudyReport.pdf` | The Study Report (IEEE format). The Final Report extends it |
 | `CS Department GPU.pdf` | How to use the department GPU servers. Summarized below |
 | `Presentation Tips.pdf` | Nature Careers article on posters ("Lead the poster parade", 2016). Summarized below |
+| `Deep Learning Ginal Project Poster-1.png`, `UC Fall 25 Deep Learning Poster -2.png` | Two past Poster examples from this course, for inspiration. Summarized below |
 | `Group12_AutonomousDriving_StudyReport.tex` | LaTeX source of the Study Report (IEEEtran conference class, `thebibliography` refs `b1`-`b5`). The Final Report starts from this file |
 | `code/` | All project code lives here (create when the first code lands) |
 
@@ -87,11 +88,37 @@ The doc is labeled Fall 2024, but Kevin confirmed the information still applies 
 - Always pin the GPU: `CUDA_VISIBLE_DEVICES=3 python main.py`.
 - Kevin also has a local RTX 4070 Ti SUPER (16 GB) for small runs and debugging.
 
-## Poster (from `Presentation Tips.pdf`)
-A few hundred words at most; one striking central image (e.g. a camera + LiDAR scene with boxes, or the
-robustness plot); 2–4 columns; one clean font, ≥24 pt body and a large title; subheadings that state the finding
-("BEV fusion loses X mAP when LiDAR drops 50%") instead of "Results"; lots of white space; vector tools preferred over
-PowerPoint; do a test run for honest feedback; prepare a 20-second pitch and a longer walkthrough.
+## Poster
+Before designing it, view both example PNGs (Read tool) and apply the tips below.
+
+**Tips (`Presentation Tips.pdf`)**: a few hundred words at most; one striking central image; 2–4 columns; one clean
+font, ≥24 pt body and a large title; subheadings that state the finding instead of "Results"; lots of white space;
+vector tools over PowerPoint; a test run for honest feedback; a 20-second pitch plus a longer walkthrough.
+
+**Example 1** (Group 17, pruning for facial emotion recognition): landscape, 3 columns under a full-width title
+banner (title with Group number, team-members box top right). Left: Motivation (with sample input images), Methods
+(one bold-labeled paragraph per variant). Center, widest: Results, one block per variant (metrics, confusion matrix,
+ROC) plus a Key explaining the layout. Right: Discussion, Conclusion, Future Work. Two-color palette (teal headers,
+salmon panels) with rounded tab headers.
+- Take: the 3-column flow, a wide center Results column, one repeated block per compared method, a Key, sample
+  inputs next to Motivation.
+- Improve on: too much text and too many tiny plots for poster distance; generic headings; empty placeholder box.
+
+**Example 2** (GAN colorization of Chinese landscape paintings): landscape, numbered panels 01–07 in gray rounded
+boxes, short reference list under the title, Training Configs panel (dataset, GPU, epochs, LR, batch size, loss
+weights as a compact list), large method diagram with the objective equation, qualitative image grid comparing
+methods, bar charts with "lower/higher is better" labels, then Quantitative and Qualitative observations.
+- Take: numbered reading order, a compact Training Configs panel (the guidelines want hardware and hyperparameters),
+  one architecture diagram, side-by-side qualitative comparisons, metric charts labeled with their direction.
+- Improve on: small dense monospace text, panels that zigzag, a typo in a heading ("Pelenimary").
+
+**Plan for ours** (combine the two): title banner with Group 12 and the six members; numbered panels in 3 columns:
+1. Background: why camera-LiDAR fusion, a sample camera + LiDAR scene. 2. The three Fusion Strategies: one small
+diagram each. 3. Degradations: one picture per Degradation (clean vs degraded). 4. Setup: nuScenes split, models,
+GPU, metrics (mAP, NDS; higher is better). 5. **Centerpiece**: mAP/NDS vs Degradation severity, one line per Fusion
+Strategy. 6. Qualitative: BEV detections clean vs degraded. 7. Findings as headline sentences, then Future Work and
+3–5 references. Headline findings and numbers come from real results only; leave them as placeholders until the
+experiments run.
 
 ## Lectures to load for project work
 Start from `/notes/README.md`. Most relevant:
