@@ -56,16 +56,20 @@ train_dataloader = dict(
                  modality=dict(use_lidar=True, use_camera=True), test_mode=False, data_prefix=data_prefix,
                  use_valid_flag=True, box_type_3d='LiDAR'))
 
-train_cfg = dict(by_epoch=True, max_epochs=EPOCHS, val_interval=1000)    # evaluation runs separately (run_eval.sh)
+# Iteration-based, so a crashed run resumes at the exact iteration and learning rate (run_finetune.sh retries).
+# One epoch = one pass over our train samples at batch size 1.
+TRAIN_SAMPLES = int(os.environ.get('TRAIN_SAMPLES', '5512'))   # make_infos.py count for blobs 01 + 02
+ITERS = EPOCHS * TRAIN_SAMPLES
+train_cfg = dict(_delete_=True, type='IterBasedTrainLoop', max_iters=ITERS, val_interval=ITERS + 1)  # eval: run_eval.sh
 val_cfg = None; val_dataloader = None; val_evaluator = None
 
 optim_wrapper = dict(_delete_=True, type='AmpOptimWrapper', loss_scale='dynamic',
                      optimizer=dict(type='AdamW', lr=LR, weight_decay=0.01), clip_grad=dict(max_norm=35, norm_type=2))
 param_scheduler = [
     dict(type='LinearLR', start_factor=0.1, by_epoch=False, begin=0, end=200),
-    dict(type='CosineAnnealingLR', begin=0, T_max=EPOCHS, end=EPOCHS, by_epoch=True, eta_min_ratio=0.01,
-         convert_to_iter_based=True),
+    dict(type='CosineAnnealingLR', begin=0, T_max=ITERS, end=ITERS, by_epoch=False, eta_min_ratio=0.01),
 ]
+log_processor = dict(by_epoch=False)
 default_hooks = dict(logger=dict(type='LoggerHook', interval=50),
-                     checkpoint=dict(type='CheckpointHook', interval=1, max_keep_ckpts=2))
+                     checkpoint=dict(type='CheckpointHook', by_epoch=False, interval=500, max_keep_ckpts=2))
 custom_hooks = [dict(type='FreezeBNStats')]                # batch size 1: keep pretrained BatchNorm statistics

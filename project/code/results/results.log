@@ -11,3 +11,4 @@
 [BEVFusion | blur_13px | seed 67] mini_val (81 samples) | mAP 0.5476 | NDS 0.5643 | time 30s
 [BEVFusion | no_lidar | seed 67] mini_val (81 samples) | mAP 0.0045 | NDS 0.0432 | time 25s
 [BEVFusion | no_camera | seed 67] mini_val (81 samples) | mAP 0.5042 | NDS 0.5452 | time 30s
+[BEVFusion | clean | seed 67] val (1231 samples) | mAP 0.6795 | NDS 0.7130 | time 494s

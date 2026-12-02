@@ -12,4 +12,12 @@ mkdir -p "$WORK_DIR"
 source ~/miniforge3/etc/profile.d/conda.sh; set +u; conda activate bevfusion; set -u
 cd ~/src/mmdetection3d
 export PYTHONPATH=$CODE_DIR:${PYTHONPATH:-}
-python tools/train.py "$CODE_DIR/configs/bevfusion_modality_dropout.py" --work-dir "$WORK_DIR" "${@:4}" 2>&1 | tee "$WORK_DIR/train.log"
+# spconv crashed once ("illegal memory access") mid-run: checkpoints every 500 iterations, and up to 5 retries that
+# resume from the last one. Each attempt is logged with its start iteration in train.log.
+for ATTEMPT in 1 2 3 4 5; do
+  RESUME=(); [[ -f $WORK_DIR/last_checkpoint ]] && RESUME=(--resume)
+  echo "=== attempt $ATTEMPT, resume from: $(cat "$WORK_DIR/last_checkpoint" 2>/dev/null || echo start) ===" | tee -a "$WORK_DIR/train.log"
+  if python tools/train.py "$CODE_DIR/configs/bevfusion_modality_dropout.py" --work-dir "$WORK_DIR" "${RESUME[@]}" "${@:4}" \
+       2>&1 | tee -a "$WORK_DIR/train.log"; then exit 0; fi
+done
+exit 1

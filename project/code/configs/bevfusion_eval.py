@@ -6,7 +6,7 @@ import os
 
 
 _base_ = ['/home/kevin/src/mmdetection3d/projects/BEVFusion/configs/bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-3d.py']   # mmengine needs a literal path here
-custom_imports = dict(imports=['projects.BEVFusion.bevfusion', 'degradations'], allow_failed_imports=False)
+custom_imports = dict(imports=['projects.BEVFusion.bevfusion', 'degradations', 'nusc_subset'], allow_failed_imports=False)
 
 DATA_ROOT = os.path.expanduser(os.environ.get('NUSC_ROOT', '~/data/nuscenes/'))
 NUSC_VERSION = 'v1.0-mini' if 'mini' in DATA_ROOT else 'v1.0-trainval'
