@@ -29,7 +29,7 @@ export CUDA_HOME=$CONDA_PREFIX TORCH_CUDA_ARCH_LIST=$TORCH_ARCH
 pip install torch==2.1.2 torchvision==0.16.2 --index-url https://download.pytorch.org/whl/cu118
 pip install "numpy<2" "setuptools==69.5.1" openmim mmengine==0.10.4   # setuptools >=64 for editable installs, <70 keeps pkg_resources
 pip install mmcv==2.1.0 -f https://download.openmmlab.com/mmcv/dist/cu118/torch2.1.0/index.html
-pip install mmdet==3.2.0 nuscenes-devkit
+pip install mmdet==3.2.0 nuscenes-devkit spconv-cu118   # spconv: the checkpoint stores sparse-conv weights in its layout
 
 # 4. mmdetection3d from source, then compile the BEVFusion CUDA ops
 if [ ! -d "$MMDET3D_DIR" ]; then

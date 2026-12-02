@@ -1,0 +1,13 @@
+[BEVFusion | clean | seed 67] mini_val (81 samples) | mAP 0.5702 | NDS 0.5784 | time 30s
+[BEVFusion | points_drop_70 | seed 67] mini_val (81 samples) | mAP 0.5296 | NDS 0.5454 | time 25s
+[BEVFusion | points_drop_80 | seed 67] mini_val (81 samples) | mAP 0.4959 | NDS 0.5236 | time 22s
+[BEVFusion | points_drop_90 | seed 67] mini_val (81 samples) | mAP 0.4394 | NDS 0.4801 | time 25s
+[BEVFusion | depth_0.1 | seed 67] mini_val (81 samples) | mAP 0.5101 | NDS 0.5298 | time 31s
+[BEVFusion | depth_0.3 | seed 67] mini_val (81 samples) | mAP 0.2701 | NDS 0.3198 | time 31s
+[BEVFusion | depth_0.5 | seed 67] mini_val (81 samples) | mAP 0.1199 | NDS 0.2098 | time 31s
+[BEVFusion | calib_1deg | seed 67] mini_val (81 samples) | mAP 0.5675 | NDS 0.5763 | time 30s
+[BEVFusion | calib_3deg | seed 67] mini_val (81 samples) | mAP 0.5531 | NDS 0.5689 | time 27s
+[BEVFusion | blur_6px | seed 67] mini_val (81 samples) | mAP 0.5520 | NDS 0.5673 | time 30s
+[BEVFusion | blur_13px | seed 67] mini_val (81 samples) | mAP 0.5476 | NDS 0.5643 | time 30s
+[BEVFusion | no_lidar | seed 67] mini_val (81 samples) | mAP 0.0045 | NDS 0.0432 | time 25s
+[BEVFusion | no_camera | seed 67] mini_val (81 samples) | mAP 0.5042 | NDS 0.5452 | time 30s
