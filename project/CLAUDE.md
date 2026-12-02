@@ -50,7 +50,8 @@ fine-tuned with CMT-style Modality Dropout, compared against the original BEVFus
 | mmdetection3d source (BEVFusion lives in `projects/BEVFusion`) | `~/src/mmdetection3d` |
 | Public checkpoints | `~/checkpoints/` (BEVFusion file sha256 starts `e68c6c08`; the `5239b1af` in its name is OpenMMLab's pre-metadata hash) |
 | Setup logs | `~/logs/` |
-| nuScenes archives (Windows) / extracted data | `D:\nuscenes\` / `~/data/nuscenes` (planned) |
+| nuScenes archives (Windows) / extracted data | `D:\nuscenes\` / `~/data/nuscenes` (trainval, partly extracted), `~/data/nuscenes-mini` (complete, with info files) |
+| Run outputs | `~/runs/<model>_<split>_<condition>/` (eval), `~/runs/ft_*` (fine-tunes) |
 
 Running WSL commands from Claude Code: use `wsl.exe -d Ubuntu-22.04 --exec bash -lc '...'`. Without `--exec`,
 the login shell expands `$VARS` before bash sees them. Activate with
