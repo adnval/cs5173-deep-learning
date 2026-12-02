@@ -19,7 +19,7 @@ case $1 in   # model key -> display name | checkpoint | config | conditions
                 CONFIG=bevfusion_lidar_eval.py; CONDS=$LIDAR ;;
   centerpoint)  NAME="CenterPoint"; CKPT=$CK/centerpoint_0075voxel_second_secfpn_circlenms_4x8_cyclic_20e_nus_20220810_011659-04cb3a3b.pth
                 CONFIG=centerpoint_eval.py; CONDS=$LIDAR ;;
-  detr3d)       NAME="DETR3D"; CKPT=$CK/detr3d_r101_gridmask.pth; CONFIG=detr3d_eval.py; CONDS=$CAMERA ;;
+  petr)         NAME="PETR"; CKPT=$CK/petr_vovnet_gridmask_p4_800x320-e2191752.pth; CONFIG=petr_eval.py; CONDS=$CAMERA ;;
   *) echo "unknown model key: $1"; exit 1 ;;
 esac
 

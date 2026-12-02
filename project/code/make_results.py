@@ -12,7 +12,7 @@ LOG, OUT = os.path.join(HERE, "results", "results.log"), os.path.join(HERE, "res
 # Model -> (colour, marker). Colours in fixed categorical order, checked with the dataviz palette validator (light);
 # below 3:1 contrast on white, so each model also has its own marker, a legend and the table.
 MODELS = {"BEVFusion": ("#257de0", "o"), "BEVFusion + Modality Dropout": ("#f47230", "s"),
-          "BEVFusion LiDAR-only": ("#00b894", "^"), "CenterPoint": ("#f2a600", "D"), "DETR3D": ("#ee7fac", "v")}
+          "BEVFusion LiDAR-only": ("#00b894", "^"), "CenterPoint": ("#f2a600", "D"), "PETR": ("#ee7fac", "v")}
 TEXT, GRID = "#1f1f1f", "#d9d9d9"
 
 # Degradation -> (axis label, [(condition, severity value)]); severity 0 is the clean run

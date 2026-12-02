@@ -12,3 +12,6 @@
 [BEVFusion | no_lidar | seed 67] mini_val (81 samples) | mAP 0.0045 | NDS 0.0432 | time 25s
 [BEVFusion | no_camera | seed 67] mini_val (81 samples) | mAP 0.5042 | NDS 0.5452 | time 30s
 [BEVFusion | clean | seed 67] val (1231 samples) | mAP 0.6795 | NDS 0.7130 | time 494s
+[BEVFusion LiDAR-only | clean | seed 67] mini_val (81 samples) | mAP 0.5447 | NDS 0.5650 | time 39s
+[CenterPoint | clean | seed 67] mini_val (81 samples) | mAP 0.5024 | NDS 0.5346 | time 46s
+[PETR | clean | seed 67] mini_val (81 samples) | mAP 0.3571 | NDS 0.3582 | time 34s

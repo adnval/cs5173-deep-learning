@@ -20,14 +20,34 @@ fine-tuned with CMT-style Modality Dropout, compared against the original BEVFus
   trailer, construction vehicle or barrier, which score 0 and pull mAP down); all 13 Degradation conditions run
   (`code/results/results.log`); a 1-epoch Modality Dropout fine-tune on mini trains (0.3 s/iter, 4.6 GB).
   Two clean runs differ by 0.002 mAP: treat gaps that small as noise.
-- **Done** (data): mini, trainval metadata and blobs 01 + 02 downloaded to `D:\nuscenes\` (integrity checked).
-- **Interrupted**: extracting blobs 01 + 02 into `~/data/nuscenes` was stopped by Claude Code at ~20 of ~62 GB
-  because Windows ran out of memory (WSL's page cache filled its 24 GB, leaving Windows < 4 GB of 31 GB). Before
-  re-running: lower `.wslconfig` to `memory=16GB` (plus `[experimental] autoMemoryReclaim=gradual`), `wsl --shutdown`,
-  then resume one archive at a time with `tar --skip-old-files -xzf ...`.
-- **Next**, in order: finish extraction → `code/make_infos.py ~/data/nuscenes v1.0-trainval` → clean eval on the val
-  subset → fine-tune (`code/run_finetune.sh`, ~30 min per epoch on the 2-blob train subset) → all conditions for
-  original and fine-tuned BEVFusion → Results, Final Report, Poster.
+- **Done** (data): mini, trainval metadata and blobs 01 + 02 downloaded to `D:\nuscenes\` and extracted to
+  `~/data/nuscenes` (80 GB). Info files from `code/make_infos.py`: 5,512 train / 1,231 val samples (139 / 31 scenes).
+  `.wslconfig` is `memory=16GB`, `swap=16GB`, `autoMemoryReclaim=gradual`: at 24 GB WSL's page cache starved Windows.
+- **Done** (val, 1,231 samples): clean BEVFusion mAP 0.6795 / NDS 0.7130 (published full val: 68.6 / 71.4).
+  `code/nusc_subset.py` scores only the downloaded val samples (the devkit otherwise demands all 6,019).
+- **Running**: Modality Dropout fine-tune, 6 epochs (33,072 iterations), `~/runs/ft_md`. A first attempt crashed in
+  spconv ("illegal memory access") at iteration ~380 while an eval shared the GPU (`~/runs/ft_md_crashed_iter380`);
+  the fine-tune now checkpoints every 500 iterations and `run_finetune.sh` resumes after a crash.
+- **Next**, in order: `bash code/run_all.sh <model>` for `bevfusion`, `bevfusion_lidar`, `centerpoint`, `petr`, then
+  `bevfusion_md` after the fine-tune → `python code/make_results.py val` → Final Report, Poster.
+
+### Research question
+How much does camera-LiDAR fusion (BEVFusion) lose in 3D detection (mAP, NDS on nuScenes) when its sensors degrade,
+and does fine-tuning it with Modality Dropout reduce that loss without hurting clean accuracy? Single-sensor models
+(LiDAR-only BEVFusion, CenterPoint, camera-only PETR) show what fusion adds; CMT and DeepInteraction enter only
+through MultiCorrupt's published numbers.
+
+### Models (all public mmdet3d 1.x checkpoints in `~/checkpoints/`, except ours)
+| Model | Sensors | Conditions run (`code/run_all.sh`) |
+|---|---|---|
+| BEVFusion | camera + LiDAR | all 13 |
+| BEVFusion + Modality Dropout (ours) | camera + LiDAR | all 13 |
+| BEVFusion LiDAR-only | LiDAR | clean, dropped points, depth error, no LiDAR |
+| CenterPoint (voxel 0.075, circle NMS) | LiDAR | same as above |
+| PETR (VoVNet, 800 x 320, published val 38.3 / 43.5; DETR3D does not build with mmdet 3.2) | 6 cameras | clean, calibration offset, motion blur, no camera |
+
+Conditions not run on a single-sensor model leave its input unchanged (it never reads that sensor); report them as
+equal to clean, and say so.
 - **Not started**: Method, Results, Discussion, Team Contribution, Poster.
 
 ### Scope (cut down by Kevin to fit the time left; overrides the Decisions below where they differ)
@@ -50,7 +70,7 @@ fine-tuned with CMT-style Modality Dropout, compared against the original BEVFus
 | mmdetection3d source (BEVFusion lives in `projects/BEVFusion`) | `~/src/mmdetection3d` |
 | Public checkpoints | `~/checkpoints/` (BEVFusion file sha256 starts `e68c6c08`; the `5239b1af` in its name is OpenMMLab's pre-metadata hash) |
 | Setup logs | `~/logs/` |
-| nuScenes archives (Windows) / extracted data | `D:\nuscenes\` / `~/data/nuscenes` (trainval, partly extracted), `~/data/nuscenes-mini` (complete, with info files) |
+| nuScenes archives (Windows) / extracted data | `D:\nuscenes\` / `~/data/nuscenes` (trainval metadata + blobs 01, 02), `~/data/nuscenes-mini` (complete, with info files) |
 | Run outputs | `~/runs/<model>_<split>_<condition>/` (eval), `~/runs/ft_*` (fine-tunes) |
 
 Running WSL commands from Claude Code: use `wsl.exe -d Ubuntu-22.04 --exec bash -lc '...'`. Without `--exec`,

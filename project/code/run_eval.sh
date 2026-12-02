@@ -3,7 +3,7 @@
 # Usage (inside WSL):  bash run_eval.sh <model_name> <checkpoint.pth> <nusc_root> <condition> [config]
 #   e.g. bash run_eval.sh BEVFusion ~/checkpoints/bevfusion_....pth ~/data/nuscenes-mini/ points_drop_70
 #   config: a file in configs/ (default bevfusion_eval.py; also bevfusion_lidar_eval.py, centerpoint_eval.py,
-#   detr3d_eval.py)
+#   petr_eval.py)
 # Full log: ~/runs/<model>_<split>_<condition>/eval.log. One summary line is appended to results/results.log.
 set -euo pipefail
 CODE_DIR=$(cd "$(dirname "$0")" && pwd)
