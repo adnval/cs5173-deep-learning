@@ -16,9 +16,32 @@ fine-tuned with CMT-style Modality Dropout, compared against the original BEVFus
 - **Decided**: everything in "Decisions" below.
 - **Done** (setup): WSL2 Ubuntu 22.04 installed; `bevfusion` env built by `code/envs/setup_bevfusion.sh` and checked
   (BEVFusion ops run on the GPU); BEVFusion checkpoint downloaded.
-- **Next**: Kevin's first milestone: BEVFusion reproduces its published val mAP/NDS (68.6 / 71.4) within ~0.5
-  points. Waiting on Kevin's nuScenes download (mini first, then trainval meta + 10 blobs, into `D:\nuscenes\`).
-- **Not started**: experiments, Method, Results, Discussion, Team Contribution, Poster.
+- **Done** (pipeline, on nuScenes-mini, 81 val samples): clean BEVFusion mAP 0.5702 / NDS 0.5784 (mini val has no
+  trailer, construction vehicle or barrier, which score 0 and pull mAP down); all 13 Degradation conditions run
+  (`code/results/results.log`); a 1-epoch Modality Dropout fine-tune on mini trains (0.3 s/iter, 4.6 GB).
+  Two clean runs differ by 0.002 mAP: treat gaps that small as noise.
+- **Done** (data): mini, trainval metadata and blobs 01 + 02 downloaded to `D:\nuscenes\` (integrity checked).
+- **Interrupted**: extracting blobs 01 + 02 into `~/data/nuscenes` was stopped by Claude Code at ~20 of ~62 GB
+  because Windows ran out of memory (WSL's page cache filled its 24 GB, leaving Windows < 4 GB of 31 GB). Before
+  re-running: lower `.wslconfig` to `memory=16GB` (plus `[experimental] autoMemoryReclaim=gradual`), `wsl --shutdown`,
+  then resume one archive at a time with `tar --skip-old-files -xzf ...`.
+- **Next**, in order: finish extraction → `code/make_infos.py ~/data/nuscenes v1.0-trainval` → clean eval on the val
+  subset → fine-tune (`code/run_finetune.sh`, ~30 min per epoch on the 2-blob train subset) → all conditions for
+  original and fine-tuned BEVFusion → Results, Final Report, Poster.
+- **Not started**: Method, Results, Discussion, Team Contribution, Poster.
+
+### Scope (cut down by Kevin to fit the time left; overrides the Decisions below where they differ)
+- Data: nuScenes mini + trainval metadata + blobs 01 and 02 only (170 of 850 scenes). Results are on the val scenes
+  inside those blobs, not the full val split, so the clean number will not match the published 68.6 exactly.
+- Models run: BEVFusion and our Modality Dropout fine-tune of it. CMT and DeepInteraction are not run; the Discussion
+  uses MultiCorrupt's published numbers for them.
+- Conditions (13, in `code/degradations.py` `CONDITIONS`): clean; dropped points 70/80/90%; depth error σ 0.1/0.3/0.5 m;
+  calibration offset (1°, 2 cm) and (3°, 5 cm); motion blur σ 6 and 13 px; no LiDAR; no camera.
+- Calibration offset perturbs each camera's LiDAR-to-camera extrinsic (Yu et al. ranges). MultiCorrupt's "spatial
+  misalignment" instead moves the LiDAR points themselves (1-3° plus 2 m, applied to 20-60% of frames), which also
+  shifts them against the ground truth, so it is not a camera-LiDAR calibration error; say so in the Method.
+- Fine-tune: batch size 1, mixed precision, lr 0.00001 (AdamW, cosine), seed 67, BatchNorm statistics frozen
+  (`code/hooks.py`: batch size 1 and single-voxel "no LiDAR" samples), no CBGS resampling.
 
 ### Where things live (inside WSL, user `kevin`)
 | What | Path |
