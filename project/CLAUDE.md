@@ -14,10 +14,25 @@ fine-tuned with CMT-style Modality Dropout, compared against the original BEVFus
 ## Status
 - **Done** (in the Study Report): Background/Introduction and Related Studies (5 models below).
 - **Decided**: everything in "Decisions" below.
+- **Done** (setup): WSL2 Ubuntu 22.04 installed; `bevfusion` env built by `code/envs/setup_bevfusion.sh` and checked
+  (BEVFusion ops run on the GPU); BEVFusion checkpoint downloaded.
 - **Next**: Kevin's first milestone: BEVFusion reproduces its published val mAP/NDS (68.6 / 71.4) within ~0.5
-  points. Manual prerequisites only Kevin can do: `wsl --install -d Ubuntu-22.04` in an admin PowerShell, reboot,
-  and register at nuscenes.org to download the data.
-- **Not started**: code, experiments, Method, Results, Discussion, Team Contribution, Poster.
+  points. Waiting on Kevin's nuScenes download (mini first, then trainval meta + 10 blobs, into `D:\nuscenes\`).
+- **Not started**: experiments, Method, Results, Discussion, Team Contribution, Poster.
+
+### Where things live (inside WSL, user `kevin`)
+| What | Path |
+|---|---|
+| conda | `~/miniforge3`, env `bevfusion`: Python 3.10, torch 2.1.2+cu118, mmcv 2.1.0, mmdet 3.2.0, mmdet3d 1.4.0, CUDA 11.8 + gcc 11 from conda |
+| mmdetection3d source (BEVFusion lives in `projects/BEVFusion`) | `~/src/mmdetection3d` |
+| Public checkpoints | `~/checkpoints/` (BEVFusion file sha256 starts `e68c6c08`; the `5239b1af` in its name is OpenMMLab's pre-metadata hash) |
+| Setup logs | `~/logs/` |
+| nuScenes archives (Windows) / extracted data | `D:\nuscenes\` / `~/data/nuscenes` (planned) |
+
+Running WSL commands from Claude Code: use `wsl.exe -d Ubuntu-22.04 --exec bash -lc '...'`. Without `--exec`,
+the login shell expands `$VARS` before bash sees them. Activate with
+`source ~/miniforge3/etc/profile.d/conda.sh; set +u; conda activate bevfusion` (the compiler activate scripts
+fail under `set -u`).
 
 ## Files here
 | File | What it is |
@@ -28,7 +43,7 @@ fine-tuned with CMT-style Modality Dropout, compared against the original BEVFus
 | `Presentation Tips.pdf` | Nature Careers article on posters ("Lead the poster parade", 2016). Summarized below |
 | `Deep Learning Ginal Project Poster-1.png`, `UC Fall 25 Deep Learning Poster -2.png` | Two past Poster examples from this course, for inspiration. Summarized below |
 | `Group12_AutonomousDriving_StudyReport.tex` | LaTeX source of the Study Report (IEEEtran conference class, `thebibliography` refs `b1`-`b5`). The Final Report starts from this file |
-| `code/` | All project code lives here (create when the first code lands) |
+| `code/` | All project code. `code/envs/` holds one setup script per model env |
 
 ## Related Studies (from the Study Report, IEEE refs [1]-[5])
 | # | Model | Fusion Strategy | Venue | nuScenes test mAP / NDS |
