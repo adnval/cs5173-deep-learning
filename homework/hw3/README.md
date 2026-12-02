@@ -9,6 +9,7 @@ test Dice 0.8039, IoU 0.6723, and Kaggle public 0.80225 / private 0.80494.
 | File | What it is |
 |---|---|
 | `ChuKevin_HW3Report.docx` | Report: Steps 1–6 and the AI reflection |
+| `report.md` | Markdown copy of the report text, for reading and search |
 | `ChuKevin_HW3Notebook.ipynb` | All code: data analysis, U-Net models, training, tables, plots, `test_model`, submission |
 | `best_model_weights.pt` | Best model by validation Dice (also stores the model name and normalization stats) |
 | `best_model_weights.txt` | Text dump of the same weights |

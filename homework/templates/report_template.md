@@ -10,7 +10,7 @@ Report template based on HW1/HW2. Copy to homework/hwN/report.md, fill in, then 
   python3 homework/templates/build_report.py homework/hwN/report.md homework/hwN/ChuKevin_HWNReport.docx
 Mirror the CURRENT assignment's step list and questions; add/remove steps as its prompt requires.
 Style: first person, restate the question, concrete numbers (4 decimals), justify choices,
-select by validation, note when differences are within noise. See homework/STYLE.md.
+select by validation, note when differences are within noise. See docs/style.md.
 Images: ![](figs/name.png){width=6in}
 -->
 
