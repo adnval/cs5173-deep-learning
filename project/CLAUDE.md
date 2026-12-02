@@ -53,6 +53,16 @@ Dropout during training (possibly extended to the camera) to see whether it buys
   member over five areas (meeting participation, related study, report, code, model training); a member far below
   their share loses that credit. Keep evidence of who did what (commits, meeting notes).
 
+## Submission (from the instructor's announcement)
+One submission per Group, containing all four:
+1. **All project code** (`code/`).
+2. **The trained model's weights**: `*.pth`/`*.ckpt` are gitignored, so collect the final checkpoints deliberately
+   (`git add -f`, or Git LFS / a download link if over 100 MB). If we only evaluate public pretrained checkpoints,
+   say so in the report and submit our own fine-tuned weights (e.g. the Modality Dropout run).
+3. **The Poster** (see Poster below). Groups present it in class, in Set A or Set B.
+4. **The Final Report** (requirements below; the announcement's "Final project report(1).docx" is presumably the same
+   instructions as `Final Project Guidelines.docx`; not yet compared).
+
 ## Roles (equal split, agreed)
 Everyone attends meetings, contributes their figure to the Poster, and writes the Method/Results paragraphs for their
 own workstream.
