@@ -43,5 +43,5 @@ A deliberate, controlled corruption of one sensor's input (depth error, calibrat
 _Avoid_: Corruption, noise, perturbation, attack
 
 **Modality Dropout**:
-Randomly removing one sensor's input during training (as CMT does with LiDAR) so the model learns to cope with its absence.
+Randomly removing one sensor's whole input during training (CMT zeroes the camera images or the LiDAR points of a sample) so the model learns to cope with that sensor's absence.
 _Avoid_: Sensor dropout, masking

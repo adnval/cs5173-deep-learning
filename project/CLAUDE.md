@@ -5,14 +5,18 @@ Modality Dropout) are defined in `/GLOSSARY.md`; use them as defined.
 
 ## The project in one paragraph
 Group 12 studies **how robust camera-LiDAR Fusion Strategies are for 3D object detection** on nuScenes. The goal is
-a comparison, not a new architecture: run representative models from three Fusion Strategies (shared-BEV:
-BEVFusion; per-sensor: DeepInteraction; attention-based: TransFusion and CMT), apply controlled Degradations
-(depth error, calibration offset, dropped LiDAR points, low-quality images), and measure the drop in **mAP and
-NDS** so the results can be compared against published nuScenes numbers. A follow-up idea is CMT-style Modality
-Dropout during training (possibly extended to the camera) to see whether it buys robustness.
+a comparison, not a new architecture: run public checkpoints of one model per Fusion Strategy (shared-BEV:
+BEVFusion; per-sensor: DeepInteraction; attention-based: CMT), apply controlled Degradations (depth error,
+calibration offset, dropped LiDAR points, low-quality images, full sensor loss), and measure the drop in **mAP and
+NDS** so the results can be compared against published nuScenes numbers. Our own trained model is a BEVFusion
+fine-tuned with CMT-style Modality Dropout, compared against the original BEVFusion under the same Degradations.
 
 ## Status
 - **Done** (in the Study Report): Background/Introduction and Related Studies (5 models below).
+- **Decided**: everything in "Decisions" below.
+- **Next**: Kevin's first milestone: BEVFusion reproduces its published val mAP/NDS (68.6 / 71.4) within ~0.5
+  points. Manual prerequisites only Kevin can do: `wsl --install -d Ubuntu-22.04` in an admin PowerShell, reboot,
+  and register at nuscenes.org to download the data.
 - **Not started**: code, experiments, Method, Results, Discussion, Team Contribution, Poster.
 
 ## Files here
@@ -20,7 +24,7 @@ Dropout during training (possibly extended to the camera) to see whether it buys
 |---|---|
 | `Final Project Guidelines.docx` | Instructor's guidelines: required sections, grading. Read with `pandoc -t markdown`. Summarized below |
 | `Group12_AutonomousDriving_StudyReport.pdf` | The Study Report (IEEE format). The Final Report extends it |
-| `CS Department GPU.pdf` | How to use the department GPU servers. Summarized below |
+| `CS Department GPU.pdf` | How to use the department GPU servers (Pumbaa GPU 3 for Group 12). Not used: everything runs locally |
 | `Presentation Tips.pdf` | Nature Careers article on posters ("Lead the poster parade", 2016). Summarized below |
 | `Deep Learning Ginal Project Poster-1.png`, `UC Fall 25 Deep Learning Poster -2.png` | Two past Poster examples from this course, for inspiration. Summarized below |
 | `Group12_AutonomousDriving_StudyReport.tex` | LaTeX source of the Study Report (IEEEtran conference class, `thebibliography` refs `b1`-`b5`). The Final Report starts from this file |
@@ -63,40 +67,60 @@ One submission per Group, containing all four:
 4. **The Final Report** (requirements below; the announcement's "Final project report(1).docx" is presumably the same
    instructions as `Final Project Guidelines.docx`; not yet compared).
 
-## Roles (equal split, agreed)
-Everyone attends meetings, contributes their figure to the Poster, and writes the Method/Results paragraphs for their
-own workstream.
+## Roles (Kevin runs all compute; everyone owns real work)
+Kevin decides for the Group. All environments, data and runs are on Kevin's machine; the other members own
+non-GPU work. The Team Contribution section states who actually did what. If the split looks uneven, move more real
+tasks to the others (code review, reproducing a table); do not reassign credit on paper.
 
-| Member | Code / experiments | Final Report part |
-|---|---|---|
-| Kevin Chu | Data + evaluation pipeline: nuScenes loading, mAP/NDS evaluation, GPU environment, integration of `code/` | Method: dataset, preprocessing, hardware, training setup |
-| Chris Farah | Degradation module: the 4 Degradations and their severity levels | Method: Degradations |
-| Colin Hill | Shared-BEV: BEVFusion runs | Results: tables and charts |
-| Cyrus Speicher | Attention-based: TransFusion + CMT runs | Discussion: findings, comparison with related work |
-| Jack Keller | Per-sensor: DeepInteraction runs | Related Studies update + References |
-| Jason Galanie | Modality Dropout training experiment | Abstract, Conclusion, Team Contribution |
+| Member | Owns |
+|---|---|
+| Kevin Chu | All environments, data, evaluation runs and the fine-tune; Method: dataset, preprocessing, hardware, training setup |
+| Chris Farah | Degradation design (severities, depth-error definition, clean vs degraded sample images for the Poster); Method: Degradations |
+| Colin Hill | BEVFusion results tables and charts built from the logs; Results section |
+| Cyrus Speicher | CMT and attention-based analysis; Discussion, incl. comparison with MultiCorrupt and Yu et al. |
+| Jack Keller | DeepInteraction analysis; Related Studies update (add MultiCorrupt, nuScenes-C) and References |
+| Jason Galanie | Modality Dropout analysis (original vs fine-tuned BEVFusion); Abstract, Conclusion, Poster layout |
 
-## Open decisions (settle these first, then record them here)
-1. **Codebase**: official model repos vs one shared framework (e.g. mmdetection3d, which several of these models
-   build on). One framework means one data pipeline and one evaluator for all models.
-2. **Data scale**: full nuScenes (hundreds of GB) vs nuScenes-mini vs a subset of the validation split.
-3. **Train or evaluate only**: evaluate public pretrained checkpoints under Degradations (cheap, comparable to
-   published numbers) vs fine-tune (needed for the Modality Dropout experiment).
-4. **Degradation severities**: the levels for each Degradation (e.g. % of LiDAR points dropped, calibration offset in
-   degrees/cm, image blur/noise/brightness levels).
-5. **Which models actually run**: all four is ambitious on one GPU; decide the minimum set that still covers the
-   three Fusion Strategies.
+## Decisions (made by Kevin; change them here if they change)
+1. **Models and checkpoints** (all public; evaluation only, except the one fine-tune):
+   | Fusion Strategy | Model | Code | Checkpoint | Published val mAP / NDS |
+   |---|---|---|---|---|
+   | shared-BEV | BEVFusion | mmdetection3d 1.x `projects/BEVFusion` (compile its ops: `python projects/BEVFusion/setup.py develop`) | `bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-3d-5239b1af.pth` from download.openmmlab.com | 68.6 / 71.4 |
+   | per-sensor | DeepInteraction | github.com/fudan-zvg/DeepInteraction (torch 1.9.1, CUDA 11.1, mmdet3d 0.17.1) | `Fusion_0075_refactor.pth`, huggingface.co/NaNaoi/DeepInteraction | 69.85 / 72.63 |
+   | attention-based | CMT | github.com/junjie18/CMT (torch 1.9.0, CUDA 11.1, mmdet3d 1.0.0rc5, flash-attn 0.2.2) | VoVNet 1600x640 from the Drive folder in the README/issue #28; fall back to R50 800x320 (67.9 / 70.8) if it runs out of memory | 70.3 / 72.9 |
 
-## Compute: department GPU server
-The doc is labeled Fall 2024, but Kevin confirmed the information still applies (ignore its account-deletion date).
-- **Class project work only**; be considerate with CPU and memory.
-- Each Group gets **one NVIDIA RTX 6000 Ada (48 GB)**. Group 12 → **`pumbaa.rhod.uc.edu`, GPU 3** (Timon hosts
-  Groups 1–8, Pumbaa Groups 9–16). If the GPU is constantly busy, contact Prof. Jiang.
-- Login: `ssh <6+2 UCID>@pumbaa.rhod.uc.edu` with the UC password; off campus, connect to the UC VPN first.
-- Environment: `conda create --name <env>` (the doc says `-name`, a typo), `conda activate <env>`; envs live in
-  `~/.conda/`. There is no scheduler or module system: check `nvidia-smi` and `top` first.
-- Always pin the GPU: `CUDA_VISIBLE_DEVICES=3 python main.py`.
-- Kevin also has a local RTX 4070 Ti SUPER (16 GB) for small runs and debugging.
+   TransFusion is a Related Studies entry only: its weights were never released and training it needs 8 GPUs. Cite
+   Yu et al. 2022 for its robustness numbers. The original MIT BEVFusion repo is archived and its weights do not load
+   in mmdet3d 1.x (different voxelization op).
+2. **Our trained model**: BEVFusion fine-tuned from its public checkpoint with Modality Dropout, a `ModalMask3D`-style
+   transform copied from CMT (`projects/mmdet3d_plugin/datasets/pipelines/transform_3d.py`: each training sample has
+   a 25% chance of zeroed images and 25% of zeroed points). Batch size 1, mixed precision, seed 67; epoch count set
+   after timing one epoch. A second seed (68) only if time allows; the report says one seed cannot separate a small
+   gap from noise. These are the weights we submit. CMT's released models were already trained with this masking,
+   so it is not a new experiment on CMT.
+3. **Degradations** (3 severities each, plus full sensor loss as the top level):
+   - Dropped LiDAR points, calibration offset, low-quality image (brightness, dark, motion blur as sub-types): reuse
+     MultiCorrupt's code and severities (github.com/ika-rwth-aachen/MultiCorrupt, MIT), so our clean-to-degraded
+     drops can be checked against its published numbers for the same models.
+   - Depth error (no benchmark has it; ours): Gaussian noise on each LiDAR point's range along its own ray,
+     σ = 0.1 / 0.3 / 0.5 m.
+   - Full sensor loss: 100% of points dropped (no LiDAR) and a blank camera. This is the level that tests Modality
+     Dropout; original and fine-tuned BEVFusion are compared at every level.
+   - Also useful: nuScenes-C (github.com/thu-ml/3D_Corruptions_AD, MIT) has reusable per-sample corruption functions.
+4. **Data**: full nuScenes trainval with LiDAR sweeps (~300 GB), downloaded in order mini → val (6,019 samples) →
+   train, stored inside the WSL2 filesystem on C:. Results are reported on the full val split; mini_val (81 samples)
+   is only for checking the pipeline.
+
+## Compute: Kevin's machine (no Pumbaa)
+- RTX 4070 Ti SUPER (16 GB VRAM, Ada, sm_89), Ryzen 7 7800X3D, 31 GB RAM; 567 GB free on C:, 343 GB on D:.
+- All model code runs in **WSL2, Ubuntu 22.04**, with `.wslconfig` giving 24 GB RAM + 16 GB swap. The Windows
+  driver passes CUDA through; no CUDA driver install inside WSL.
+- **One conda env per model** (`bevfusion`, `deepinteraction`, `cmt`) because their pins conflict. BEVFusion first.
+  Known risk: DeepInteraction and CMT pin CUDA 11.1, which predates sm_89; their custom ops need building for sm_86
+  + PTX (driver JIT) or a newer CUDA. Solve that when we get there.
+- Run published checkpoints at batch 1; if one runs out of memory, use that model's smaller public variant and say so
+  in the report.
+- The department GPU server (`CS Department GPU.pdf`, Pumbaa GPU 3) is not used.
 
 ## Poster
 Before designing it, view both example PNGs (Read tool) and apply the tips below.
@@ -141,8 +165,10 @@ Start from `/notes/README.md`. Most relevant:
 ## Conventions for project code
 - Code goes in `project/code/`. Kevin's style (`docs/style.md`) for code we write; upstream style inside upstream
   codebases.
-- Datasets are committed to the repo. GitHub rejects any single file over 100 MB, so files that large (raw nuScenes
-  blobs, big checkpoints) need Git LFS or stay on Pumbaa with their path recorded here. `*.pth`/`*.ckpt` are gitignored;
-  commit a checkpoint deliberately with `git add -f`.
+- **nuScenes is never committed**: its terms forbid redistribution, the repo is public, and it is ~300 GB. It lives
+  inside WSL; record its path here once downloaded. Commit small derived files instead (logs, configs, result
+  tables, a handful of figure images). Public pretrained checkpoints are not committed either; record their URLs
+  (table above). Our fine-tuned weights are committed with `git add -f` (`*.pth`/`*.ckpt` are gitignored), through
+  Git LFS if over GitHub's 100 MB limit.
 - Every experiment logs model, Degradation, severity, seed, and mAP/NDS to 4 decimals, in the ` | `-separated log
   style, so Results tables can be built straight from the logs.

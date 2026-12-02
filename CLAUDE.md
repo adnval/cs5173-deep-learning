@@ -18,7 +18,7 @@ are finished; the remaining work is the Group 12 **final project** (camera-LiDAR
 - **Teach in the course's frame**: answer concept questions with the course's framing and notation, cite the Lecture
   (e.g. "L10, p. 7"), and mark anything that goes beyond the slides as such.
 - **The repo is public**: commit code, notes and course documents Kevin chose to keep here; keep credentials
-  and new personal info out (datasets are fine). When a new Lecture PDF arrives, add its notes file and index row (format in
+  and new personal info out (datasets are fine, except licensed ones such as nuScenes). When a new Lecture PDF arrives, add its notes file and index row (format in
   `notes/README.md`).
 - **Homework folders** are submitted records: read them and reuse their code, and leave the submitted files as they
   are.
@@ -27,7 +27,7 @@ are finished; the remaining work is the Group 12 **final project** (camera-LiDAR
 - Windows 11, Git Bash + PowerShell. `pandoc` and `pdftotext` are installed. No system Python: use `uv`
   (`uv venv`, `uv pip install ...`; CPython 3.12 is installed through uv).
 - Local GPU: NVIDIA RTX 4070 Ti SUPER (16 GB). Install the CUDA build of PyTorch
-  (`--index-url https://download.pytorch.org/whl/cu128`). Big project runs use the department server (`project/CLAUDE.md`).
+  (`--index-url https://download.pytorch.org/whl/cu128`). Project model code runs in WSL2 on this GPU (`project/CLAUDE.md`).
 - Many lecture decks are image-only: to read a slide, render it (pymupdf `page.get_pixmap(dpi=80)`) and view the PNG.
 - Commit messages: `<area>: <what>` (see `docs/style.md`). Default branch `main`.
 
