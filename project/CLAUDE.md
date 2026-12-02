@@ -25,11 +25,19 @@ fine-tuned with CMT-style Modality Dropout, compared against the original BEVFus
   `.wslconfig` is `memory=16GB`, `swap=16GB`, `autoMemoryReclaim=gradual`: at 24 GB WSL's page cache starved Windows.
 - **Done** (val, 1,231 samples): clean BEVFusion mAP 0.6795 / NDS 0.7130 (published full val: 68.6 / 71.4).
   `code/nusc_subset.py` scores only the downloaded val samples (the devkit otherwise demands all 6,019).
-- **Running**: Modality Dropout fine-tune, 6 epochs (33,072 iterations), `~/runs/ft_md`. A first attempt crashed in
-  spconv ("illegal memory access") at iteration ~380 while an eval shared the GPU (`~/runs/ft_md_crashed_iter380`);
-  the fine-tune now checkpoints every 500 iterations and `run_finetune.sh` resumes after a crash.
-- **Next**, in order: `bash code/run_all.sh <model>` for `bevfusion`, `bevfusion_lidar`, `centerpoint`, `petr`, then
-  `bevfusion_md` after the fine-tune → `python code/make_results.py val` → Final Report, Poster.
+- **Done** (fine-tune): Modality Dropout, 6 epochs (33,072 iterations), `~/runs/ft_md/iter_33072.pth`, one attempt
+  (~3 h). An earlier attempt crashed in spconv ("illegal memory access") while an eval shared the GPU: run GPU jobs
+  one at a time. Submission weights: `weights/bevfusion_modality_dropout_6ep_fp16.pth` (`code/export_weights.py`;
+  fp16 scores 0.6941 vs 0.6954; the export must keep the state dict's `_metadata` or spconv permutes the weights).
+- **Done** (val results, 48 runs): `code/results/` (`results.log`, tables, RA, figs) from `code/make_results.py val`.
+  Clean mAP: BEVFusion 0.6795, + MD 0.6954, LiDAR-only 0.6419, CenterPoint 0.5689, PETR 0.3994. No LiDAR: 0.0033 →
+  0.1218 with MD. No camera: 0.6105 → 0.6421 with MD (LiDAR-only model: 0.6419).
+- **Running**: control fine-tune without dropout (`MD_P=0`, `~/runs/ft_control`), then `run_all.sh bevfusion_ft`. It
+  separates Modality Dropout from the 6 extra epochs (MD also raised the clean score by 0.0159).
+- **Next**: Modality Dropout paragraphs in the Final Report (`%MD_RESULTS`, `%MD_DISCUSSION`) and Poster panels 4, 5,
+  7 from the control results; the Abstract; Kevin fills the Team Contribution TODOs.
+- **Final Report**: `report/Group12_AutonomousDriving_FinalReport.tex`; **Poster**: `poster/Group12_Poster.tex`.
+  Build either with `conda run -n tex tectonic <file>.tex` inside WSL (env `tex`).
 
 ### Research question
 How much does camera-LiDAR fusion (BEVFusion) lose in 3D detection (mAP, NDS on nuScenes) when its sensors degrade,
@@ -48,7 +56,7 @@ through MultiCorrupt's published numbers.
 
 Conditions not run on a single-sensor model leave its input unchanged (it never reads that sensor); report them as
 equal to clean, and say so.
-- **Not started**: Method, Results, Discussion, Team Contribution, Poster.
+- **Drafted** (Final Report): Method, Results, Discussion; Team Contribution has TODO lines for the other members.
 
 ### Scope (cut down by Kevin to fit the time left; overrides the Decisions below where they differ)
 - Data: nuScenes mini + trainval metadata + blobs 01 and 02 only (170 of 850 scenes). Results are on the val scenes
