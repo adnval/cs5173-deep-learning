@@ -104,7 +104,8 @@ Start from `/notes/README.md`. Most relevant:
 ## Conventions for project code
 - Code goes in `project/code/`. Kevin's style (`docs/style.md`) for code we write; upstream style inside upstream
   codebases.
-- Never commit nuScenes data or large checkpoints (`.gitignore` covers `data/`, `*.pth`, `*.ckpt`, `*.bin`, `*.pkl`).
-  Record where data and checkpoints live on Pumbaa instead.
+- Datasets are committed to the repo. GitHub rejects any single file over 100 MB, so files that large (raw nuScenes
+  blobs, big checkpoints) need Git LFS or stay on Pumbaa with their path recorded here. `*.pth`/`*.ckpt` are gitignored;
+  commit a checkpoint deliberately with `git add -f`.
 - Every experiment logs model, Degradation, severity, seed, and mAP/NDS to 4 decimals, in the ` | `-separated log
   style, so Results tables can be built straight from the logs.
