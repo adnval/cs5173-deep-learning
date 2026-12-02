@@ -15,3 +15,13 @@
 [BEVFusion LiDAR-only | clean | seed 67] mini_val (81 samples) | mAP 0.5447 | NDS 0.5650 | time 39s
 [CenterPoint | clean | seed 67] mini_val (81 samples) | mAP 0.5024 | NDS 0.5346 | time 46s
 [PETR | clean | seed 67] mini_val (81 samples) | mAP 0.3571 | NDS 0.3582 | time 34s
+[BEVFusion | points_drop_70 | seed 67] val (1231 samples) | mAP 0.6106 | NDS 0.6583 | time 255s
+[BEVFusion | points_drop_80 | seed 67] val (1231 samples) | mAP 0.5732 | NDS 0.6261 | time 246s
+[BEVFusion | points_drop_90 | seed 67] val (1231 samples) | mAP 0.4748 | NDS 0.5470 | time 244s
+[BEVFusion | depth_0.1 | seed 67] val (1231 samples) | mAP 0.6075 | NDS 0.6579 | time 342s
+[BEVFusion | depth_0.3 | seed 67] val (1231 samples) | mAP 0.2900 | NDS 0.3962 | time 338s
+[BEVFusion | depth_0.5 | seed 67] val (1231 samples) | mAP 0.1606 | NDS 0.2848 | time 344s
+[BEVFusion | calib_1deg | seed 67] val (1231 samples) | mAP 0.6774 | NDS 0.7126 | time 334s
+[BEVFusion | calib_3deg | seed 67] val (1231 samples) | mAP 0.6547 | NDS 0.6996 | time 332s
+[BEVFusion | blur_6px | seed 67] val (1231 samples) | mAP 0.6558 | NDS 0.6997 | time 345s
+[BEVFusion | blur_13px | seed 67] val (1231 samples) | mAP 0.6445 | NDS 0.6935 | time 343s

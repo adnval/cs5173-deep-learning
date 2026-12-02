@@ -1,0 +1,110 @@
+% Group 12 Poster: landscape A0, three columns, numbered panels. Build: tectonic Group12_Poster.tex
+\documentclass[25pt, a0paper, landscape, margin=0mm, innermargin=18mm, blockverticalspace=14mm, colspace=14mm,
+               subcolspace=0mm]{tikzposter}
+\usepackage{graphicx, booktabs, amsmath}
+\usepackage[scaled]{helvet}\renewcommand{\familydefault}{\sfdefault}\usepackage[T1]{fontenc}
+\graphicspath{{../code/results/figs/}}
+
+\definecolor{ink}{HTML}{1F1F1F}
+\definecolor{fusion}{HTML}{257DE0}
+\definecolor{ours}{HTML}{F47230}
+\definecolor{panel}{HTML}{F4F6F8}
+\definecolorstyle{g12}{
+  \definecolor{colorOne}{named}{fusion}\definecolor{colorTwo}{named}{panel}\definecolor{colorThree}{named}{ink}
+}{
+  \colorlet{backgroundcolor}{white}\colorlet{framecolor}{white}
+  \colorlet{titlefgcolor}{white}\colorlet{titlebgcolor}{fusion}
+  \colorlet{blocktitlebgcolor}{white}\colorlet{blocktitlefgcolor}{fusion}
+  \colorlet{blockbodybgcolor}{panel}\colorlet{blockbodyfgcolor}{ink}
+}
+\usecolorstyle{g12}
+\usetitlestyle{Filled}
+\useblockstyle[roundedcorners=6, linewidth=0pt, titlecenter=false, titleleft]{Default}
+\settitle{%
+  \vbox{\centering\color{white}
+    {\fontsize{90}{105}\selectfont\bfseries How Robust Is Camera-LiDAR Fusion When a Sensor Fails?\par}\vspace{8mm}
+    {\fontsize{40}{48}\selectfont Group 12: Chris Farah, Colin Hill, Cyrus Speicher, Jack Keller, Jason Galanie, Kevin Chu\par}\vspace{4mm}
+    {\fontsize{32}{40}\selectfont CS 5173/6073 Deep Learning, University of Cincinnati\par}}}
+\newcommand{\num}[1]{{\fontsize{40}{46}\selectfont\bfseries #1}}
+
+\begin{document}
+\maketitle[width=\paperwidth, linewidth=0pt, innersep=14mm, titletotopverticalspace=0mm]
+
+\begin{columns}
+%=============================== left
+\column{0.29}
+\block{1\quad Why it matters}{
+Self-driving cars detect objects with cameras (texture, color) and LiDAR (3D shape). Fusion models are trained and
+scored with every sensor working and perfectly calibrated. On the road, LiDAR gets sparse or noisy, cameras blur,
+mounts shift, and a sensor can die.
+
+\vspace{6mm}
+\textbf{Question:} how much does camera-LiDAR fusion (BEVFusion) lose when a sensor degrades, and does training with
+\textbf{Modality Dropout} make it hold up better?
+}
+\block{2\quad What we tested}{
+\begin{tikzpicture}[x=1cm, y=1cm, every node/.style={font=\fontsize{22}{26}\selectfont, align=center}]
+  \tikzstyle{bx}=[draw=fusion, line width=2pt, rounded corners=5pt, fill=white, minimum height=2.6cm, inner sep=6pt]
+  \node[bx, minimum width=5.5cm] (cam) at (0,3.2) {6 cameras\\Swin-T};
+  \node[bx, minimum width=5.5cm] (lid) at (0,0) {LiDAR\\sparse 3D conv};
+  \node[bx, minimum width=5.6cm] (lss) at (7.2,3.2) {lift to\\bird's-eye view};
+  \node[bx, minimum width=5.6cm] (bevl) at (7.2,0) {flatten to\\bird's-eye view};
+  \node[bx, minimum width=4.4cm, fill=fusion!12] (fuse) at (13.6,1.6) {fuse\\(conv)};
+  \node[bx, minimum width=4.4cm] (head) at (19.0,1.6) {3D boxes\\(10 classes)};
+  \draw[-latex, line width=2pt, fusion] (cam) -- (lss); \draw[-latex, line width=2pt, fusion] (lid) -- (bevl);
+  \draw[-latex, line width=2pt, fusion] (lss) -- (fuse); \draw[-latex, line width=2pt, fusion] (bevl) -- (fuse);
+  \draw[-latex, line width=2pt, fusion] (fuse) -- (head);
+\end{tikzpicture}
+
+\vspace{6mm}
+\textcolor{fusion}{\textbf{BEVFusion}} (camera + LiDAR) and \textcolor{ours}{\textbf{our BEVFusion fine-tuned with
+Modality Dropout}}: each training sample loses all images (25\%) or all LiDAR points (25\%).
+Single-sensor references: \textbf{LiDAR-only BEVFusion}, \textbf{CenterPoint} (LiDAR), \textbf{PETR} (6 cameras).
+}
+\block{3\quad 13 test conditions}{
+\centering\includegraphics[width=0.98\linewidth]{degradation_samples.png}
+
+\vspace{4mm}\raggedright
+Dropped LiDAR points 70 / 80 / 90\%, depth error $\sigma$ 0.1 / 0.3 / 0.5 m, calibration offset 1$^\circ$ / 3$^\circ$,
+motion blur 6 / 13 px, no LiDAR, no camera. Same seeded corruption for every model.
+}
+
+%=============================== center
+\column{0.44}
+\block{4\quad%HEADLINE4
+}{
+\centering\includegraphics[width=0.99\linewidth]{val_map_poster.png}
+
+\vspace{4mm}\raggedright
+mAP on 1,231 nuScenes validation samples (higher is better); x = how severe the Degradation is, 0 = clean.
+%CAPTION4
+}
+\block{5\quad%HEADLINE5
+}{
+%PANEL5
+}
+
+%=============================== right
+\column{0.27}
+\block{6\quad Setup}{
+\textbf{Data}: nuScenes, 170 scenes (2 of 10 archives): 5,512 train, 1,231 val samples.\\[3mm]
+\textbf{Metrics}: mAP and NDS (nuScenes Detection Score), both higher is better.\\[3mm]
+\textbf{Fine-tune}: from the public checkpoint, 6 epochs (33,072 iterations), batch 1, AdamW, lr 0.00001
+(cosine), mixed precision, seed 67, BatchNorm frozen.\\[3mm]
+\textbf{Hardware}: one RTX 4070 Ti SUPER (16 GB); fine-tune about 3 h; one evaluation 4 to 6 min.\\[3mm]
+\textbf{Code}: MMDetection3D 1.4, PyTorch 2.1.
+}
+\block{7\quad What we found}{
+%FINDINGS
+}
+\block{References}{
+\fontsize{20}{24}\selectfont
+Liu et al., BEVFusion, ICRA 2023.
+Yan et al., CMT, ICCV 2023.
+Beemelmanns et al., MultiCorrupt, IEEE IV 2024.
+Caesar et al., nuScenes, CVPR 2020.
+Yin et al., CenterPoint, CVPR 2021.
+Liu et al., PETR, ECCV 2022.
+}
+\end{columns}
+\end{document}

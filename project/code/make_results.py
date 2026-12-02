@@ -43,36 +43,70 @@ for m in models:
 pd.set_option("display.float_format", "{:.4f}".format); pd.set_option("display.width", 160)
 print(table)
 table.to_csv(os.path.join(OUT, f"{SPLIT}_table.csv"), float_format="%.4f")
+
+# LaTeX rows for the Final Report: mAP and NDS per model, "--" where a condition does not touch the model's sensor
+LABELS = {"clean": "Clean", "points_drop_70": "Points dropped 70\\%", "points_drop_80": "Points dropped 80\\%",
+          "points_drop_90": "Points dropped 90\\%", "no_lidar": "No LiDAR", "depth_0.1": "Depth error 0.1 m",
+          "depth_0.3": "Depth error 0.3 m", "depth_0.5": "Depth error 0.5 m", "calib_1deg": "Calib. offset 1$^\\circ$",
+          "calib_3deg": "Calib. offset 3$^\\circ$", "blur_6px": "Motion blur 6 px", "blur_13px": "Motion blur 13 px",
+          "no_camera": "No camera"}
+SHORT = {"BEVFusion": "BEVFusion", "BEVFusion + Modality Dropout": "BEVFusion + MD", "BEVFusion LiDAR-only":
+         "LiDAR-only BEVFusion", "CenterPoint": "CenterPoint", "PETR": "PETR"}
+cell = lambda v: "--" if pd.isna(v) else f"{v:.4f}"
+tex = ["\\begin{tabular}{@{}l" + "cc" * len(models) + "@{}}", "\\toprule",
+       " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{SHORT[m]}}}" for m in models) + " \\\\",
+       " ".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(models))),
+       "Condition & " + " & ".join("mAP & NDS" for _ in models) + " \\\\", "\\midrule"]
+for c in order:
+    tex.append(LABELS[c] + " & " + " & ".join(f"{cell(table.loc[c, ('mAP', m)])} & {cell(table.loc[c, ('NDS', m)])}"
+                                             for m in models) + " \\\\" + ("\n\\midrule" if c == "clean" else ""))
+tex += ["\\bottomrule", "\\end{tabular}"]
+open(os.path.join(OUT, f"{SPLIT}_table.tex"), "w").write("\n".join(tex) + "\n")
 table.columns = [f"{a} | {b}" for a, b in table.columns]
 open(os.path.join(OUT, f"{SPLIT}_table.md"), "w").write(table.to_markdown(floatfmt=".4f", missingval="not run"))
 
 
-def plot(metric):
-    # One panel per Degradation; x = severity, one line per model, clean at x = 0
-    fig, axes = plt.subplots(1, len(PANELS), figsize=(4 * len(PANELS), 3.6), sharey=True)
+def plot(metric, poster=False):
+    # One panel per Degradation; x = severity, one line per model, clean at x = 0.
+    # Report: one row of 5 panels, legend on top. Poster: 2 x 3 grid with large type, legend in the sixth cell.
+    k = 1.7 if poster else 1.0                            # type scale
+    if poster:
+        fig, grid = plt.subplots(2, 3, figsize=(15, 9.5), sharey=True); axes = grid.ravel()[:5]
+    else:
+        fig, axes = plt.subplots(1, len(PANELS), figsize=(4 * len(PANELS), 3.6), sharey=True)
     for ax, (name, (xlabel, conds)) in zip(axes, PANELS.items()):
         for model, (color, marker) in MODELS.items():
             sub = df[df.model == model].set_index("condition")
             pts = [(x, sub.loc[c, metric]) for c, x in conds if c in sub.index]
             if len(pts) < 2: continue                     # condition not run: it does not touch this model's sensor
             xs, ys = zip(*pts)
-            ax.plot(xs, ys, color=color, lw=2, marker=marker, ms=8, mec="white", mew=1.5, label=model)
-            ax.annotate(f"{ys[-1]:.3f}", (xs[-1], ys[-1]), xytext=(6, 0), textcoords="offset points", va="center",
-                        fontsize=9, color=TEXT)
-        ax.set_title(name, fontsize=11, color=TEXT); ax.set_xlabel(xlabel, color=TEXT)
-        ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
+            ax.plot(xs, ys, color=color, lw=2 * (1.3 if poster else 1), marker=marker, ms=8 * (1.4 if poster else 1),
+                    mec="white", mew=1.5, label=model)
+            if not poster:
+                ax.annotate(f"{ys[-1]:.3f}", (xs[-1], ys[-1]), xytext=(6, 0), textcoords="offset points",
+                            va="center", fontsize=9, color=TEXT)
+        ax.set_title(name, fontsize=11 * k, color=TEXT); ax.set_xlabel(xlabel, color=TEXT, fontsize=10 * k)
+        ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True); ax.tick_params(labelsize=9 * k)
         for s in ["top", "right"]: ax.spines[s].set_visible(False)
         ax.set_xticks([x for _, x in conds]); ax.set_xticklabels([f"{x:g}" for _, x in conds]); ax.margins(x=0.15)
-    axes[0].set_ylabel(f"{metric} (higher is better)", color=TEXT); axes[0].set_ylim(0, None)
+        ax.yaxis.set_tick_params(labelleft=True)
+    for ax in (axes[[0, 3]] if poster else axes[:1]):
+        ax.set_ylabel(f"{metric} (higher is better)", color=TEXT, fontsize=10 * k)
+    axes[0].set_ylim(0, None)
     seen = {}                                             # legend: every model in any panel, in MODELS order
     for ax in axes:
         for h, l in zip(*ax.get_legend_handles_labels()): seen.setdefault(l, h)
     labels = [m for m in MODELS if m in seen]; handles = [seen[m] for m in labels]
-    fig.legend(handles, labels, loc="upper center", ncol=len(labels), frameon=False, bbox_to_anchor=(0.5, 1.02))
-    plt.tight_layout(rect=(0, 0, 1, 0.93))
+    if poster:
+        grid[1, 2].axis("off")
+        grid[1, 2].legend(handles, labels, loc="center", frameon=False, fontsize=10 * k, handlelength=2.5)
+        plt.tight_layout()
+    else:
+        fig.legend(handles, labels, loc="upper center", ncol=len(labels), frameon=False, bbox_to_anchor=(0.5, 1.02))
+        plt.tight_layout(rect=(0, 0, 1, 0.93))
     os.makedirs(os.path.join(OUT, "figs"), exist_ok=True)
-    path = os.path.join(OUT, "figs", f"{SPLIT}_{metric.lower()}.png")
+    path = os.path.join(OUT, "figs", f"{SPLIT}_{metric.lower()}{'_poster' if poster else ''}.png")
     plt.savefig(path, dpi=200, bbox_inches="tight"); plt.close(fig); print("saved", path)
 
 
-for metric in ["mAP", "NDS"]: plot(metric)
+for metric in ["mAP", "NDS"]: plot(metric); plot(metric, poster=True)
