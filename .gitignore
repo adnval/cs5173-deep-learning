@@ -1,0 +1,40 @@
+# Datasets: never commit data, only the code that reads it
+data/
+datasets/
+assignment/*.csv
+project/data/
+**/nuscenes/
+**/v1.0-*/
+*.pkl
+*.bin
+*.pcd
+
+# Generated outputs (weights that matter are committed deliberately with `git add -f`)
+pred_masks/
+work_dirs/
+outputs/
+runs/
+wandb/
+lightning_logs/
+*.pth
+*.ckpt
+*.onnx
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+*.egg-info/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json
