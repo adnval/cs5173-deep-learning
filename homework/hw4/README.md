@@ -10,7 +10,7 @@ labelled graphs.
 | File | What it is |
 |---|---|
 | `ChuKevin_HW4Notebook.ipynb` | All code, run top to bottom with saved outputs: data analysis, graph building, models, training, tables, plots, `test_model`, submission |
-| `ChuKevin_HW4Report.docx` | Report: Steps 1–6 and the AI reflection |
+| `ChuKevin_HW4Report.pdf` | Report: Steps 1–6 and the AI reflection |
 | `best_model_weights.pt` | Final ensemble: 4 architectures × 5 seeds of graph-model weights (fp16), the Extra Trees model and the feature scaler |
 | `best_model_weights.txt` | Text dump of the same graph-model weights |
 | `submission.csv` | Kaggle predictions for the 120 test graphs |
