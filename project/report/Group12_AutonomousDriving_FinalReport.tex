@@ -120,7 +120,7 @@ We use nuScenes~\cite{b6}, which has 1,000 driving scenes from Boston and Singap
 Every model reads the inputs its public configuration expects. For LiDAR, that is the keyframe sweep plus the nine previous sweeps (about 0.5 seconds), moved into the keyframe's coordinates, with five features per point (x, y, z, intensity, time offset) and a range of $\pm$54 m. For BEVFusion's camera branch, each image is resized by 0.48 and cropped to 256 x 704.
 
 \subsection{Models}
-Table~\ref{tab:models} lists the five models we evaluate. All are public MMDetection3D checkpoints~\cite{b9} except our fine-tuned model, and the published scores are MMDetection3D's on the full nuScenes validation split. BEVFusion is the model under study. LiDAR-only BEVFusion uses the same LiDAR branch and detection head without the camera branch, so it isolates what the cameras add. CenterPoint~\cite{b10} is a separate LiDAR-only detector, and PETR~\cite{b11} is a camera-only detector that, like CMT, uses 3D position embeddings built from the camera calibration. We first chose DETR3D as the camera-only model, but its detection head does not build with the MMDetection version we use, so we replaced it with PETR. The single-sensor models are only tested under the conditions that change their own sensor, because the other conditions leave their input untouched.
+Table~\ref{tab:models} lists the six models we evaluate. All are public MMDetection3D checkpoints~\cite{b9} except our fine-tuned model, and the published scores are MMDetection3D's on the full nuScenes validation split. BEVFusion is the model under study. LiDAR-only BEVFusion uses the same LiDAR branch and detection head without the camera branch, so it isolates what the cameras add. CenterPoint~\cite{b10} is a separate LiDAR-only detector, and PETR~\cite{b11} is a camera-only detector that, like CMT, uses 3D position embeddings built from the camera calibration. We first chose DETR3D as the camera-only model, but its detection head does not build with the MMDetection version we use, so we replaced it with PETR. The single-sensor models are only tested under the conditions that change their own sensor, because the other conditions leave their input untouched.
 
 \begin{table}[htbp]
 \caption{Evaluated Models}
@@ -133,6 +133,7 @@ Table~\ref{tab:models} lists the five models we evaluate. All are public MMDetec
 Model & Sensors & mAP & NDS \\
 \midrule
 BEVFusion~\cite{b1} & camera + LiDAR & 68.6 & 71.4 \\
+BEVFusion + FT (control) & camera + LiDAR & -- & -- \\
 BEVFusion + MD (ours) & camera + LiDAR & -- & -- \\
 BEVFusion LiDAR-only~\cite{b1} & LiDAR & 64.9 & 69.6 \\
 CenterPoint~\cite{b10} & LiDAR & 56.5 & 65.2 \\
@@ -185,7 +186,7 @@ with $(\theta,\|\mathbf{t}\|)$ = (1$^\circ$, 2 cm) and (3$^\circ$, 5 cm), in the
 \subsection{Modality Dropout Fine-Tuning}
 BEVFusion was trained with both sensors present every time, so nothing in training pushed it to work without one. Modality Dropout (MD), which CMT uses~\cite{b5}, removes one sensor at random during training. For every training sample we draw $u \sim \mathcal{U}(0,1)$: if $u<0.25$ all six images are set to black, if $0.25 \le u < 0.5$ all LiDAR points are removed, and otherwise the sample is left as is. Both sensors are never removed together.
 
-We fine-tuned from the public BEVFusion checkpoint on our 5,512 training samples for 6 epochs (33,072 iterations) at batch size 1, with AdamW (weight decay 0.01), a learning rate of 0.00001 with a 200-iteration linear warm-up from a tenth of that and cosine decay to 1\% of it, gradient clipping at 35, mixed precision, and seed 67. The learning rate comes from the published schedule (0.0002 at batch size 32) scaled linearly to batch size 1, which gives about 0.000006, rounded up. We did not tune it further because one fine-tune takes about three hours. We kept the published augmentations (image resize, rotation and flip; global rotation, scaling, translation and flip of the scene) and dropped GridMask. We did not use class-balanced resampling (CBGS) because it would make each epoch about 4.5 times longer. With batch size 1, BatchNorm statistics from single samples are unreliable, and a ``no LiDAR'' sample has only one voxel, so we freeze all BatchNorm statistics at their pretrained values. The run took about 3 hours and 4.6 GB of GPU memory. A first attempt crashed inside the sparse-convolution library while an evaluation shared the GPU; the final run saved a checkpoint every 500 iterations and finished in one attempt.
+We fine-tuned from the public BEVFusion checkpoint on our 5,512 training samples for 6 epochs (33,072 iterations) at batch size 1, with AdamW (weight decay 0.01), a learning rate of 0.00001 with a 200-iteration linear warm-up from a tenth of that and cosine decay to 1\% of it, gradient clipping at 35, mixed precision, and seed 67. The learning rate comes from the published schedule (0.0002 at batch size 32) scaled linearly to batch size 1, which gives about 0.000006, rounded up. We did not tune it further because one fine-tune takes about three hours. We kept the published augmentations (image resize, rotation and flip; global rotation, scaling, translation and flip of the scene) and dropped GridMask. We did not use class-balanced resampling (CBGS) because it would make each epoch about 4.5 times longer. With batch size 1, BatchNorm statistics from single samples are unreliable, and a ``no LiDAR'' sample has only one voxel, so we freeze all BatchNorm statistics at their pretrained values. The run took about 3 hours and 4.6 GB of GPU memory. Fine-tuning also gives the model 6 more epochs on scenes from the same two archives as our validation scenes, which could change its scores with or without Modality Dropout. To separate the two effects, we ran a control fine-tune with exactly the same settings and seed but no Modality Dropout (BEVFusion + FT in the tables). A first attempt crashed inside the sparse-convolution library while an evaluation shared the GPU; the final run saved a checkpoint every 500 iterations and finished in one attempt.
 
 \textbf{Hardware and software.} Everything ran on one desktop: an NVIDIA RTX 4070 Ti SUPER (16 GB), an AMD Ryzen 7 7800X3D and 31 GB of RAM, under Ubuntu 22.04 in WSL2, with PyTorch 2.1.2, CUDA 11.8 and MMDetection3D 1.4.0~\cite{b9}. One evaluation of BEVFusion on the 1,231 validation samples takes about 4 to 6 minutes.
 
@@ -197,10 +198,65 @@ We report the official nuScenes metrics~\cite{b6}. mAP averages the average prec
 To compare models with different clean scores, we also report the Resistance Ability $\mathrm{RA}_c = \mathrm{NDS}_c/\mathrm{NDS}_{\mathrm{clean}}$ used by MultiCorrupt~\cite{b8}. Two clean runs of the same model differed by about 0.002 mAP on the mini split, so we treat gaps of that size as noise.
 
 \section{Results}
-%RESULTS
+\subsection{Clean Accuracy}
+Table~\ref{tab:map} lists the mAP of every model under every condition, and Table~\ref{tab:nds} the NDS. On our 1,231 clean validation samples, BEVFusion reaches 0.6795 mAP and 0.7130 NDS, close to its published 68.6 / 71.4 on the full validation split. The other public checkpoints also land near their published numbers (LiDAR-only BEVFusion 0.6419 / 0.6905, CenterPoint 0.5689 / 0.6474, PETR 0.3994 / 0.3925), so our data subset, our index files and our subset scoring reproduce the published models. Adding the cameras to the same LiDAR branch is worth 0.0376 mAP on clean data (0.6795 for BEVFusion against 0.6419 for its LiDAR-only version).
+
+\begin{table}[htbp]
+\caption{mAP on 1,231 nuScenes Validation Samples (Higher Is Better). ``--'' Marks a Condition That Does Not Change the Model's Input.}
+\label{tab:map}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{../code/results/val_table_map.tex}}
+\end{table}
+
+\begin{table}[htbp]
+\caption{NDS on the Same Samples (Higher Is Better)}
+\label{tab:nds}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{../code/results/val_table_nds.tex}}
+\end{table}
+
+\subsection{Degradations}
+Fig.~\ref{fig:map} plots mAP against the severity of each Degradation. The panels split into two groups. LiDAR Degradations hurt BEVFusion badly: dropping 90\% of the points lowers its mAP from 0.6795 to 0.4748, depth error of $\sigma$ = 0.5 m lowers it to 0.1606, and with no LiDAR at all it scores 0.0033, which is no better than detecting nothing. Camera Degradations barely matter: a 3$^\circ$ calibration offset costs 0.0248 mAP, the strongest motion blur 0.0350, and losing all six cameras 0.0690. The camera-only PETR shows that these camera Degradations are not mild in themselves. The same 13-pixel blur drops PETR from 0.3994 to 0.0466 mAP, and the 3$^\circ$ offset from 0.3994 to 0.2801. BEVFusion simply leans on LiDAR so much that a damaged camera costs it little.
+
+\begin{figure*}[htbp]
+\centerline{\includegraphics[width=\textwidth]{val_map.png}}
+\caption{mAP against Degradation severity on the 1,231 validation samples (0 = clean). Colored lines are the three BEVFusion variants; dashed gray lines are the single-sensor references, drawn only in the panels that change their sensor. In the first panel, 100\% means no LiDAR.}
+\label{fig:map}
+\end{figure*}
+
+The single-sensor references show what fusion adds under each Degradation. The gap between BEVFusion and its LiDAR-only version grows as the LiDAR gets worse: 0.0376 mAP on clean data, 0.1520 with 90\% of the points dropped (0.4748 against 0.3228), and 0.1016 with 0.5 m depth error (0.1606 against 0.0590). So the cameras help most exactly when the LiDAR is weak, but they cannot replace it, since BEVFusion without LiDAR detects almost nothing. Depth error is the most harmful Degradation short of losing a sensor: 0.3 m of range noise more than halves the mAP of every model that uses LiDAR (BEVFusion loses 57\%, CenterPoint 72\%).
+
+Table~\ref{tab:ra} turns the NDS into MultiCorrupt's Resistance Ability, averaged over each Degradation's severities, which makes models with different clean scores comparable. One anomaly stands out. With all cameras black, BEVFusion scores 0.6105 mAP, which is 0.0314 below its LiDAR-only version (0.6419). The black images do not just add nothing; the fused model reads them as evidence and gets worse. A model that ignored a dead camera would do at least as well as the LiDAR-only one.
+
+\begin{table}[htbp]
+\caption{Resistance Ability: NDS Under the Degradation Divided by Clean NDS, Averaged Over Severities (1.000 = No Loss)}
+\label{tab:ra}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{\input{../code/results/val_ra.tex}}
+\end{table}
+
+\subsection{Modality Dropout}
+%MD_RESULTS
+
+\subsection{Failures and Limitations of the Results}
+All numbers come from one seed on 1,231 validation samples from 31 scenes, about a fifth of the official validation split, so small gaps should be taken with a grain of salt. Two clean runs of the same model differed by about 0.002 mAP, and we treat gaps of that size as noise. Our first attempt at a camera-only model, DETR3D, could not be built with our software versions, so we replaced it with PETR. The first fine-tune crashed inside the sparse-convolution library while an evaluation shared the GPU, so the final runs used the GPU one at a time. Our first export of the fine-tuned weights also scored only 0.0749 mAP, because dropping the state dict's version information made the sparse-convolution loader rearrange the weights; the corrected export scores 0.6941, within noise of the original checkpoint's 0.6954.
 
 \section{Discussion}
-%DISCUSSION
+\subsection{What the Results Mean}
+Our main finding is that BEVFusion behaves like a LiDAR detector that uses the cameras for extra help. Every camera Degradation we tried costs it at most 0.0690 mAP, while every LiDAR Degradation costs it far more, and without LiDAR it stops working. This is the same LiDAR reliance we noted for TransFusion in Section~\ref{TF}, even though BEVFusion puts both sensors on an equal footing in its shared BEV grid~\cite{b1}. The flip side is good news for camera faults: a blurred, miscalibrated or dead camera leaves BEVFusion far more accurate than a camera-only model under the same fault. The cameras do earn their place, since their contribution grows from 0.0376 mAP on clean data to 0.1520 when 90\% of the points are gone.
+
+%MD_DISCUSSION
+
+\subsection{Comparison With Related Work}
+Where our conditions match MultiCorrupt's, our numbers mostly agree with its published ones. For dropped LiDAR points (the same 70/80/90\% severities, applied to all sweeps), BEVFusion keeps an RA of 0.856 on our data against 0.872 in MultiCorrupt~\cite{b8}. Motion blur is the exception: our BEVFusion keeps 0.977 of its NDS, while MultiCorrupt reports 0.866. We ran two of its three severities (6 and 13 pixels) with our own implementation of its kernel, and MultiCorrupt evaluated a different BEVFusion checkpoint on the full validation split, so we cannot tell from our runs which of these explains the gap.
+
+MultiCorrupt also shows how the fusion designs we could not run compare with BEVFusion. CMT, trained with Modality Dropout from the start, keeps an RA of 0.925 under dropped points against BEVFusion's 0.872, and 0.809 against 0.705 under spatial misalignment~\cite{b8}. DeepInteraction, which keeps separate representations for each sensor, does worse than BEVFusion on most corruptions, with a mean RA of 0.795 against 0.830~\cite{b8}. Of the three fusion designs in our Study Report, then, attention-based fusion trained with sensor dropout is the most robust, and keeping separate representations does not help. Our fine-tune tests the training half of that result on BEVFusion's architecture.
+
+\subsection{Limitations}
+Our evaluation covers 31 of the 150 validation scenes and one training seed, so differences around 0.002 mAP are within noise. We ran only one fusion architecture ourselves; the comparison with CMT and DeepInteraction relies on MultiCorrupt's numbers, which come from a different data split and implementation. Our depth error is our own definition, so no published number checks it. Our calibration offset only moves the cameras relative to the LiDAR, and it is not the same corruption as MultiCorrupt's spatial misalignment. Our fine-tune used 5,512 training samples and 6 epochs, far less than BEVFusion's original training, and we did not tune its learning rate or dropout rates.
+
+\subsection{Applications and Future Work}
+For a car on the road, our results point to two practical steps. First, LiDAR health matters far more than camera health for a BEVFusion-style detector, so monitoring the LiDAR's point count and range noise would catch the faults that hurt most. Second, Modality Dropout is cheap: it is one transform added to the training pipeline. Future work could run CMT and DeepInteraction on the same 13 conditions instead of relying on published numbers, repeat the fine-tune with more seeds and on the full training set, try other dropout rates, and look at which object classes fail first under each Degradation.
 
 \section{Team Contribution}
 % Each line must say what that person actually did. Kevin: replace every TODO with the member's real contribution
