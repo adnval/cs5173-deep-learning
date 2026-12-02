@@ -10,7 +10,7 @@ DATA_ROOT = os.path.expanduser(os.environ.get('NUSC_ROOT', '~/data/nuscenes/'))
 NUSC_VERSION = 'v1.0-mini' if 'mini' in DATA_ROOT else 'v1.0-trainval'
 EPOCHS = int(os.environ.get('EPOCHS', '3'))                # set from the timed first epoch
 LR = 1e-5                                                  # upstream 2e-4 at batch 32 -> ~6e-6 at batch 1; rounded up
-P_IMG, P_PTS = 0.25, 0.25                                  # Modality Dropout rates (as CMT)
+P_IMG = P_PTS = float(os.environ.get('MD_P', '0.25'))      # Modality Dropout rates (as CMT); MD_P=0 is the control run
 FREEZE_IMG = os.environ.get('FREEZE_IMG', '0') == '1'      # freeze the Swin image backbone if memory runs out
 NUM_WORKERS = 6
 load_from = os.path.expanduser(os.environ.get('LOAD_FROM', ''))

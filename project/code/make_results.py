@@ -1,18 +1,25 @@
 # Results tables and charts from results/results.log (one line per model x condition, written by run_eval.sh).
 # Run: python make_results.py [split]    split = val (default) or mini_val. Writes results/<split>_table.csv/.md
-# and results/figs/<split>_{map,nds}.png (one panel per Degradation, original vs fine-tuned BEVFusion).
+# results/<split>_table_{map,nds}.tex and results/figs/<split>_{map,nds}[_poster].png (one panel per Degradation).
 import os, re, sys
 import pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.transforms import offset_copy
 
 SPLIT = sys.argv[1] if len(sys.argv) > 1 else "val"
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG, OUT = os.path.join(HERE, "results", "results.log"), os.path.join(HERE, "results")
-# Model -> (colour, marker). Colours in fixed categorical order, checked with the dataviz palette validator (light);
-# below 3:1 contrast on white, so each model also has its own marker, a legend and the table.
-MODELS = {"BEVFusion": ("#257de0", "o"), "BEVFusion + Modality Dropout": ("#f47230", "s"),
-          "BEVFusion LiDAR-only": ("#00b894", "^"), "CenterPoint": ("#f2a600", "D"), "PETR": ("#ee7fac", "v")}
+# Model -> (colour, marker, line style), in table order; None = table only (not charted).
+# The three BEVFusion variants share every panel: three colours that pass the dataviz palette validator on all pairs
+# (below 3:1 contrast on white, so each line also has its own marker, a legend and the tables). The single-sensor
+# references never share a panel (LiDAR-only: LiDAR panels; PETR: camera panels), so both are dark gray dashed,
+# told apart by marker and legend. CenterPoint, a second LiDAR-only reference, is in the tables only.
+REF = "#4d4d4d"
+MODELS = {"BEVFusion": ("#257de0", "o", "-"), "BEVFusion fine-tuned (no dropout)": ("#00b894", "D", "-"),
+          "BEVFusion + Modality Dropout": ("#f47230", "s", "-"), "BEVFusion LiDAR-only": (REF, "^", "--"),
+          "CenterPoint": None, "PETR": (REF, "v", "--")}
+LEGEND = {"BEVFusion LiDAR-only": "LiDAR-only BEVFusion (reference)", "PETR": "PETR, cameras only (reference)"}
 TEXT, GRID = "#1f1f1f", "#d9d9d9"
 
 # Degradation -> (axis label, [(condition, severity value)]); severity 0 is the clean run
@@ -50,18 +57,31 @@ LABELS = {"clean": "Clean", "points_drop_70": "Points dropped 70\\%", "points_dr
           "depth_0.3": "Depth error 0.3 m", "depth_0.5": "Depth error 0.5 m", "calib_1deg": "Calib. offset 1$^\\circ$",
           "calib_3deg": "Calib. offset 3$^\\circ$", "blur_6px": "Motion blur 6 px", "blur_13px": "Motion blur 13 px",
           "no_camera": "No camera"}
-SHORT = {"BEVFusion": "BEVFusion", "BEVFusion + Modality Dropout": "BEVFusion + MD", "BEVFusion LiDAR-only":
-         "LiDAR-only BEVFusion", "CenterPoint": "CenterPoint", "PETR": "PETR"}
+SHORT = {"BEVFusion": "BEVFusion", "BEVFusion fine-tuned (no dropout)": "+ FT", "BEVFusion + Modality Dropout": "+ MD",
+         "BEVFusion LiDAR-only": "LiDAR-only", "CenterPoint": "CenterPoint", "PETR": "PETR"}
 cell = lambda v: "--" if pd.isna(v) else f"{v:.4f}"
-tex = ["\\begin{tabular}{@{}l" + "cc" * len(models) + "@{}}", "\\toprule",
-       " & " + " & ".join(f"\\multicolumn{{2}}{{c}}{{{SHORT[m]}}}" for m in models) + " \\\\",
-       " ".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(models))),
-       "Condition & " + " & ".join("mAP & NDS" for _ in models) + " \\\\", "\\midrule"]
-for c in order:
-    tex.append(LABELS[c] + " & " + " & ".join(f"{cell(table.loc[c, ('mAP', m)])} & {cell(table.loc[c, ('NDS', m)])}"
-                                             for m in models) + " \\\\" + ("\n\\midrule" if c == "clean" else ""))
+for metric in ["mAP", "NDS"]:                             # one table per metric: six models fit the page width
+    tex = ["\\begin{tabular}{@{}l" + "c" * len(models) + "@{}}", "\\toprule",
+           "Condition & " + " & ".join(SHORT[m] for m in models) + " \\\\", "\\midrule"]
+    for c in order:
+        tex.append(LABELS[c] + " & " + " & ".join(cell(table.loc[c, (metric, m)]) for m in models) + " \\\\"
+                   + ("\n\\midrule" if c == "clean" else ""))
+    tex += ["\\bottomrule", "\\end{tabular}"]
+    open(os.path.join(OUT, f"{SPLIT}_table_{metric.lower()}.tex"), "w").write("\n".join(tex) + "\n")
+
+# Resistance Ability (MultiCorrupt): RA = NDS under the Degradation / clean NDS, averaged over its severities
+GROUPS = {"Dropped points": ["points_drop_70", "points_drop_80", "points_drop_90"], "No LiDAR": ["no_lidar"],
+          "Depth error": ["depth_0.1", "depth_0.3", "depth_0.5"], "Calib. offset": ["calib_1deg", "calib_3deg"],
+          "Motion blur": ["blur_6px", "blur_13px"], "No camera": ["no_camera"]}
+ra = pd.DataFrame({m: {g: table.loc[cs, ("NDS", m)].mean() / table.loc["clean", ("NDS", m)] for g, cs in GROUPS.items()}
+                   for m in models})
+print("\nResistance Ability (NDS)"); print(ra)
+ra.to_csv(os.path.join(OUT, f"{SPLIT}_ra.csv"), float_format="%.4f")
+tex = ["\\begin{tabular}{@{}l" + "c" * len(models) + "@{}}", "\\toprule",
+       "Degradation & " + " & ".join(SHORT[m] for m in models) + " \\\\", "\\midrule"]
+tex += [g + " & " + " & ".join("--" if pd.isna(v) else f"{v:.3f}" for v in ra.loc[g]) + " \\\\" for g in GROUPS]
 tex += ["\\bottomrule", "\\end{tabular}"]
-open(os.path.join(OUT, f"{SPLIT}_table.tex"), "w").write("\n".join(tex) + "\n")
+open(os.path.join(OUT, f"{SPLIT}_ra.tex"), "w").write("\n".join(tex) + "\n")
 table.columns = [f"{a} | {b}" for a, b in table.columns]
 open(os.path.join(OUT, f"{SPLIT}_table.md"), "w").write(table.to_markdown(floatfmt=".4f", missingval="not run"))
 
@@ -75,16 +95,23 @@ def plot(metric, poster=False):
     else:
         fig, axes = plt.subplots(1, len(PANELS), figsize=(4 * len(PANELS), 3.6), sharey=True)
     for ax, (name, (xlabel, conds)) in zip(axes, PANELS.items()):
-        for model, (color, marker) in MODELS.items():
+        ends = []                                         # (x, y) of each line's last point, for the value labels
+        for model, style in MODELS.items():
+            if style is None: continue                    # table only
+            color, marker, ls = style
             sub = df[df.model == model].set_index("condition")
             pts = [(x, sub.loc[c, metric]) for c, x in conds if c in sub.index]
             if len(pts) < 2: continue                     # condition not run: it does not touch this model's sensor
             xs, ys = zip(*pts)
-            ax.plot(xs, ys, color=color, lw=2 * (1.3 if poster else 1), marker=marker, ms=8 * (1.4 if poster else 1),
-                    mec="white", mew=1.5, label=model)
-            if not poster:
-                ax.annotate(f"{ys[-1]:.3f}", (xs[-1], ys[-1]), xytext=(6, 0), textcoords="offset points",
-                            va="center", fontsize=9, color=TEXT)
+            ax.plot(xs, ys, color=color, ls=ls, lw=2 * (1.3 if poster else 1), marker=marker, ms=8 * (1.4 if poster else 1),
+                    mec="white", mew=1.5, label=LEGEND.get(model, model))
+            ends.append((xs[-1], ys[-1]))
+        if not poster:                                    # value at each line's end, spread 0.04 apart so none overlap
+            ends.sort(key=lambda e: e[1]); placed = []
+            shifted = offset_copy(ax.transData, fig=fig, x=6, y=0, units="points")
+            for x, y in ends:
+                ty = max(y, placed[-1] + 0.04) if placed else y; placed.append(ty)
+                ax.text(x, ty, f"{y:.3f}", transform=shifted, va="center", fontsize=9, color=TEXT)
         ax.set_title(name, fontsize=11 * k, color=TEXT); ax.set_xlabel(xlabel, color=TEXT, fontsize=10 * k)
         ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True); ax.tick_params(labelsize=9 * k)
         for s in ["top", "right"]: ax.spines[s].set_visible(False)
@@ -96,7 +123,7 @@ def plot(metric, poster=False):
     seen = {}                                             # legend: every model in any panel, in MODELS order
     for ax in axes:
         for h, l in zip(*ax.get_legend_handles_labels()): seen.setdefault(l, h)
-    labels = [m for m in MODELS if m in seen]; handles = [seen[m] for m in labels]
+    labels = [LEGEND.get(m, m) for m in MODELS if LEGEND.get(m, m) in seen]; handles = [seen[l] for l in labels]
     if poster:
         grid[1, 2].axis("off")
         grid[1, 2].legend(handles, labels, loc="center", frameon=False, fontsize=10 * k, handlelength=2.5)

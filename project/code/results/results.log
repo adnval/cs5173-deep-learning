@@ -25,3 +25,41 @@
 [BEVFusion | calib_3deg | seed 67] val (1231 samples) | mAP 0.6547 | NDS 0.6996 | time 332s
 [BEVFusion | blur_6px | seed 67] val (1231 samples) | mAP 0.6558 | NDS 0.6997 | time 345s
 [BEVFusion | blur_13px | seed 67] val (1231 samples) | mAP 0.6445 | NDS 0.6935 | time 343s
+[BEVFusion | no_lidar | seed 67] val (1231 samples) | mAP 0.0033 | NDS 0.0439 | time 235s
+[BEVFusion | no_camera | seed 67] val (1231 samples) | mAP 0.6105 | NDS 0.6744 | time 337s
+[BEVFusion + Modality Dropout | clean | seed 67] val (1231 samples) | mAP 0.6954 | NDS 0.7183 | time 334s
+[BEVFusion + Modality Dropout | points_drop_70 | seed 67] val (1231 samples) | mAP 0.6251 | NDS 0.6664 | time 255s
+[BEVFusion + Modality Dropout | points_drop_80 | seed 67] val (1231 samples) | mAP 0.5858 | NDS 0.6361 | time 247s
+[BEVFusion + Modality Dropout | points_drop_90 | seed 67] val (1231 samples) | mAP 0.4870 | NDS 0.5566 | time 240s
+[BEVFusion + Modality Dropout | depth_0.1 | seed 67] val (1231 samples) | mAP 0.6333 | NDS 0.6773 | time 338s
+[BEVFusion + Modality Dropout | depth_0.3 | seed 67] val (1231 samples) | mAP 0.3130 | NDS 0.4238 | time 343s
+[BEVFusion + Modality Dropout | depth_0.5 | seed 67] val (1231 samples) | mAP 0.1793 | NDS 0.3057 | time 340s
+[BEVFusion + Modality Dropout | calib_1deg | seed 67] val (1231 samples) | mAP 0.6909 | NDS 0.7157 | time 336s
+[BEVFusion + Modality Dropout | calib_3deg | seed 67] val (1231 samples) | mAP 0.6740 | NDS 0.7050 | time 331s
+[BEVFusion + Modality Dropout | blur_6px | seed 67] val (1231 samples) | mAP 0.6706 | NDS 0.7052 | time 345s
+[BEVFusion + Modality Dropout | blur_13px | seed 67] val (1231 samples) | mAP 0.6567 | NDS 0.6971 | time 344s
+[BEVFusion + Modality Dropout | no_lidar | seed 67] val (1231 samples) | mAP 0.1218 | NDS 0.1608 | time 229s
+[BEVFusion + Modality Dropout | no_camera | seed 67] val (1231 samples) | mAP 0.6421 | NDS 0.6924 | time 335s
+[BEVFusion LiDAR-only | clean | seed 67] val (1231 samples) | mAP 0.6419 | NDS 0.6905 | time 249s
+[BEVFusion LiDAR-only | points_drop_70 | seed 67] val (1231 samples) | mAP 0.5308 | NDS 0.6188 | time 177s
+[BEVFusion LiDAR-only | points_drop_80 | seed 67] val (1231 samples) | mAP 0.4604 | NDS 0.5680 | time 164s
+[BEVFusion LiDAR-only | points_drop_90 | seed 67] val (1231 samples) | mAP 0.3228 | NDS 0.4697 | time 160s
+[BEVFusion LiDAR-only | depth_0.1 | seed 67] val (1231 samples) | mAP 0.5177 | NDS 0.6111 | time 254s
+[BEVFusion LiDAR-only | depth_0.3 | seed 67] val (1231 samples) | mAP 0.1697 | NDS 0.3320 | time 262s
+[BEVFusion LiDAR-only | depth_0.5 | seed 67] val (1231 samples) | mAP 0.0590 | NDS 0.2107 | time 256s
+[BEVFusion LiDAR-only | no_lidar | seed 67] val (1231 samples) | mAP 0.0000 | NDS 0.0000 | time 143s
+[CenterPoint | clean | seed 67] val (1231 samples) | mAP 0.5689 | NDS 0.6474 | time 270s
+[CenterPoint | points_drop_70 | seed 67] val (1231 samples) | mAP 0.4797 | NDS 0.5860 | time 185s
+[CenterPoint | points_drop_80 | seed 67] val (1231 samples) | mAP 0.4260 | NDS 0.5476 | time 177s
+[CenterPoint | points_drop_90 | seed 67] val (1231 samples) | mAP 0.3001 | NDS 0.4464 | time 164s
+[CenterPoint | depth_0.1 | seed 67] val (1231 samples) | mAP 0.4417 | NDS 0.5511 | time 280s
+[CenterPoint | depth_0.3 | seed 67] val (1231 samples) | mAP 0.1566 | NDS 0.3080 | time 280s
+[CenterPoint | depth_0.5 | seed 67] val (1231 samples) | mAP 0.0547 | NDS 0.2187 | time 270s
+[CenterPoint | no_lidar | seed 67] val (1231 samples) | mAP 0.0000 | NDS 0.0000 | time 113s
+[PETR | clean | seed 67] val (1231 samples) | mAP 0.3994 | NDS 0.3925 | time 228s
+[PETR | blur_6px | seed 67] val (1231 samples) | mAP 0.1705 | NDS 0.2330 | time 245s
+[PETR | blur_13px | seed 67] val (1231 samples) | mAP 0.0466 | NDS 0.1220 | time 252s
+[PETR | no_camera | seed 67] val (1231 samples) | mAP 0.0000 | NDS 0.0143 | time 255s
+[PETR | calib_1deg | seed 67] val (1231 samples) | mAP 0.3758 | NDS 0.3740 | time 232s
+[PETR | calib_3deg | seed 67] val (1231 samples) | mAP 0.2801 | NDS 0.3015 | time 238s
+[BEVFusion + Modality Dropout fp16 export | clean | seed 67] val (1231 samples) | mAP 0.6941 | NDS 0.7178 | time 334s

@@ -68,7 +68,11 @@ class CalibOffset(BaseTransform):
 
     def transform(self, results):
         rng = sample_rng(results, 3)
-        lidar2cam = results['lidar2cam'].copy(); cam2img = results['cam2img']
+        # BEVFusion's loader stores one (6, 4, 4) array; mmdet3d's LoadMultiViewImageFromFiles (PETR) a list of 4x4s
+        lidar2cam = np.array(results['lidar2cam'], dtype=np.asarray(results['lidar2cam'][0]).dtype)
+        cam2img = []                                      # intrinsics padded to 4x4 (PETR's loader keeps them 3x3)
+        for k in results['cam2img']:
+            k = np.asarray(k); m = np.eye(4); m[:k.shape[0], :k.shape[1]] = k; cam2img.append(m)
         for i in range(len(lidar2cam)):
             axis = rng.normal(size=3); axis /= np.linalg.norm(axis)
             rot, _ = cv2.Rodrigues(axis * np.radians(self.rot_deg))

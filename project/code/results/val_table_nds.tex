@@ -1,0 +1,20 @@
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Condition & BEVFusion & + MD & LiDAR-only & CenterPoint & PETR \\
+\midrule
+Clean & 0.7130 & 0.7183 & 0.6905 & 0.6474 & 0.3925 \\
+\midrule
+Points dropped 70\% & 0.6583 & 0.6664 & 0.6188 & 0.5860 & -- \\
+Points dropped 80\% & 0.6261 & 0.6361 & 0.5680 & 0.5476 & -- \\
+Points dropped 90\% & 0.5470 & 0.5566 & 0.4697 & 0.4464 & -- \\
+No LiDAR & 0.0439 & 0.1608 & 0.0000 & 0.0000 & -- \\
+Depth error 0.1 m & 0.6579 & 0.6773 & 0.6111 & 0.5511 & -- \\
+Depth error 0.3 m & 0.3962 & 0.4238 & 0.3320 & 0.3080 & -- \\
+Depth error 0.5 m & 0.2848 & 0.3057 & 0.2107 & 0.2187 & -- \\
+Calib. offset 1$^\circ$ & 0.7126 & 0.7157 & -- & -- & 0.3740 \\
+Calib. offset 3$^\circ$ & 0.6996 & 0.7050 & -- & -- & 0.3015 \\
+Motion blur 6 px & 0.6997 & 0.7052 & -- & -- & 0.2330 \\
+Motion blur 13 px & 0.6935 & 0.6971 & -- & -- & 0.1220 \\
+No camera & 0.6744 & 0.6924 & -- & -- & 0.0143 \\
+\bottomrule
+\end{tabular}

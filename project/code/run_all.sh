@@ -13,6 +13,8 @@ CAMERA="clean calib_1deg calib_3deg blur_6px blur_13px no_camera"
 case $1 in   # model key -> display name | checkpoint | config | conditions
   bevfusion)    NAME="BEVFusion"; CKPT=$CK/bevfusion_lidar-cam_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-3d-5239b1af.pth
                 CONFIG=bevfusion_eval.py; CONDS=$ALL ;;
+  bevfusion_ft) NAME="BEVFusion fine-tuned (no dropout)"; CKPT=$(ls ~/runs/ft_control/iter_*.pth | sort -V | tail -1)
+                CONFIG=bevfusion_eval.py; CONDS=$ALL ;;
   bevfusion_md) NAME="BEVFusion + Modality Dropout"; CKPT=$(ls ~/runs/ft_md/iter_*.pth | sort -V | tail -1)
                 CONFIG=bevfusion_eval.py; CONDS=$ALL ;;
   bevfusion_lidar) NAME="BEVFusion LiDAR-only"; CKPT=$CK/bevfusion_lidar_voxel0075_second_secfpn_8xb4-cyclic-20e_nus-3d-2628f933.pth
