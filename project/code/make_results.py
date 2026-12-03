@@ -115,7 +115,9 @@ def plot(metric, poster=False):
         ax.set_title(name, fontsize=11 * k, color=TEXT); ax.set_xlabel(xlabel, color=TEXT, fontsize=10 * k)
         ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True); ax.tick_params(labelsize=9 * k)
         for s in ["top", "right"]: ax.spines[s].set_visible(False)
-        ax.set_xticks([x for _, x in conds]); ax.set_xticklabels([f"{x:g}" for _, x in conds]); ax.margins(x=0.15)
+        ticks = [x for _, x in conds]
+        if poster and 80 in ticks: ticks = [t for t in ticks if t not in (80, 90)]   # collide at poster type size
+        ax.set_xticks(ticks); ax.set_xticklabels([f"{x:g}" for x in ticks]); ax.margins(x=0.15)
         ax.yaxis.set_tick_params(labelleft=True)
     for ax in (axes[[0, 3]] if poster else axes[:1]):
         ax.set_ylabel(f"{metric} (higher is better)", color=TEXT, fontsize=10 * k)

@@ -8,6 +8,7 @@
 \definecolor{ink}{HTML}{1F1F1F}
 \definecolor{fusion}{HTML}{257DE0}
 \definecolor{ours}{HTML}{F47230}
+\definecolor{control}{HTML}{00B894}
 \definecolor{panel}{HTML}{F4F6F8}
 \definecolorstyle{g12}{
   \definecolor{colorOne}{named}{fusion}\definecolor{colorTwo}{named}{panel}\definecolor{colorThree}{named}{ink}
@@ -57,8 +58,9 @@ mounts shift, and a sensor can die.
 \end{tikzpicture}
 
 \vspace{6mm}
-\textcolor{fusion}{\textbf{BEVFusion}} (camera + LiDAR) and \textcolor{ours}{\textbf{our BEVFusion fine-tuned with
-Modality Dropout}}: each training sample loses all images (25\%) or all LiDAR points (25\%).
+\textcolor{fusion}{\rule{0.7em}{0.7em}}\,\textbf{BEVFusion} (camera + LiDAR) and \textcolor{ours}{\rule{0.7em}{0.7em}}\,\textbf{our BEVFusion fine-tuned with
+Modality Dropout}: each training sample loses all images (25\%) or all LiDAR points (25\%).
+\textcolor{control}{\rule{0.7em}{0.7em}}\,\textbf{Control}: the same fine-tune without dropout, to separate dropout from extra training.
 Single-sensor references: \textbf{LiDAR-only BEVFusion}, \textbf{CenterPoint} (LiDAR), \textbf{PETR} (6 cameras).
 }
 \block{3\quad 13 test conditions}{
@@ -71,17 +73,34 @@ motion blur 6 / 13 px, no LiDAR, no camera. Same seeded corruption for every mod
 
 %=============================== center
 \column{0.44}
-\block{4\quad%HEADLINE4
-}{
+\block{4\quad BEVFusion is a LiDAR detector with camera help}{
 \centering\includegraphics[width=0.99\linewidth]{val_map_poster.png}
 
 \vspace{4mm}\raggedright
 mAP on 1,231 nuScenes validation samples (higher is better); x = how severe the Degradation is, 0 = clean.
-%CAPTION4
+Damaged cameras cost BEVFusion at most \textbf{0.07 mAP}; the same blur takes the camera-only PETR from 0.40 to
+0.05. Damaged LiDAR costs far more: 0.5 m of depth error takes BEVFusion from \textbf{0.68 to 0.16}.
 }
-\block{5\quad%HEADLINE5
-}{
-%PANEL5
+\block{5\quad Modality Dropout only helps when a whole sensor is gone}{
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+mAP & \textcolor{fusion}{\rule{0.7em}{0.7em}}\,BEVFusion & \textcolor{control}{\rule{0.7em}{0.7em}}\,+ 6 epochs & \textcolor{ours}{\rule{0.7em}{0.7em}}\,+ 6 epochs, dropout \\
+\midrule
+Clean & 0.680 & 0.696 & 0.695 \\
+90\% of points dropped & 0.475 & 0.489 & 0.487 \\
+Depth error 0.5 m & 0.161 & 0.192 & 0.179 \\
+Motion blur 13 px & 0.645 & 0.647 & 0.657 \\
+\midrule
+\textbf{No LiDAR} & 0.003 & 0.003 & \textbf{0.122} \\
+\textbf{No camera} & 0.611 & 0.624 & \textbf{0.642} \\
+\bottomrule
+\end{tabular}
+
+\vspace{6mm}\raggedright
+The control shows the gains on clean and damaged data come from extra training, not dropout. Dropout's own
+effect: the model keeps detecting without LiDAR, and a dead camera no longer drags it below a LiDAR-only model
+(0.642).
 }
 
 %=============================== right
@@ -95,10 +114,16 @@ mAP on 1,231 nuScenes validation samples (higher is better); x = how severe the 
 \textbf{Code}: MMDetection3D 1.4, PyTorch 2.1.
 }
 \block{7\quad What we found}{
-%FINDINGS
+\textbf{LiDAR faults hurt most.} Depth error more than halves mAP at 0.3 m; with no LiDAR, BEVFusion detects
+nothing (0.003).\\[4mm]
+\textbf{Camera faults barely matter} to BEVFusion, while they wreck a camera-only model.\\[4mm]
+\textbf{Cameras help most when LiDAR is weak}: fusion beats LiDAR-only by 0.04 mAP clean and by 0.15 with 90\% of
+points dropped.\\[4mm]
+\textbf{Modality Dropout} fixes total sensor loss, not partial damage.\\[4mm]
+\textbf{Next}: run CMT and DeepInteraction on the same conditions; more seeds and the full dataset.
 }
 \block{References}{
-\fontsize{20}{24}\selectfont
+\fontsize{24}{29}\selectfont
 Liu et al., BEVFusion, ICRA 2023.
 Yan et al., CMT, ICCV 2023.
 Beemelmanns et al., MultiCorrupt, IEEE IV 2024.

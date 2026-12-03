@@ -32,10 +32,11 @@ fine-tuned with CMT-style Modality Dropout, compared against the original BEVFus
 - **Done** (val results, 48 runs): `code/results/` (`results.log`, tables, RA, figs) from `code/make_results.py val`.
   Clean mAP: BEVFusion 0.6795, + MD 0.6954, LiDAR-only 0.6419, CenterPoint 0.5689, PETR 0.3994. No LiDAR: 0.0033 →
   0.1218 with MD. No camera: 0.6105 → 0.6421 with MD (LiDAR-only model: 0.6419).
-- **Running**: control fine-tune without dropout (`MD_P=0`, `~/runs/ft_control`), then `run_all.sh bevfusion_ft`. It
-  separates Modality Dropout from the 6 extra epochs (MD also raised the clean score by 0.0159).
-- **Next**: Modality Dropout paragraphs in the Final Report (`%MD_RESULTS`, `%MD_DISCUSSION`) and Poster panels 4, 5,
-  7 from the control results; the Abstract; Kevin fills the Team Contribution TODOs.
+- **Done** (control): fine-tune without dropout (`MD_P=0`, `~/runs/ft_control`) + 13 evals. It matches Modality Dropout
+  under partial Degradations (clean 0.6960 vs 0.6954), so those gains are the 6 extra epochs; dropout only helps with
+  a whole sensor gone (no LiDAR 0.0028 -> 0.1218, no camera 0.6237 -> 0.6421) and costs ~0.013-0.016 under depth error.
+- **Done** (writing): Final Report text incl. Abstract; Poster panels 1-7. **Left for Kevin**: the Team Contribution
+  TODO lines (what each other member actually did), then submit code + weights + Poster + Final Report PDFs.
 - **Final Report**: `report/Group12_AutonomousDriving_FinalReport.tex`; **Poster**: `poster/Group12_Poster.tex`.
   Build either with `conda run -n tex tectonic <file>.tex` inside WSL (env `tex`).
 
@@ -56,7 +57,7 @@ through MultiCorrupt's published numbers.
 
 Conditions not run on a single-sensor model leave its input unchanged (it never reads that sensor); report them as
 equal to clean, and say so.
-- **Drafted** (Final Report): Method, Results, Discussion; Team Contribution has TODO lines for the other members.
+- **Final Report and Poster**: complete except the Team Contribution TODO lines.
 
 ### Scope (cut down by Kevin to fit the time left; overrides the Decisions below where they differ)
 - Data: nuScenes mini + trainval metadata + blobs 01 and 02 only (170 of 850 scenes). Results are on the val scenes
