@@ -1,12 +1,12 @@
-\begin{tabular}{@{}lccccc@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Degradation & BEVFusion & + MD & LiDAR-only & CenterPoint & PETR \\
+Degradation & BEVFusion & + FT & + MD & LiDAR-only & CenterPoint & PETR \\
 \midrule
-Dropped points & 0.856 & 0.863 & 0.800 & 0.814 & -- \\
-No LiDAR & 0.062 & 0.224 & 0.000 & 0.000 & -- \\
-Depth error & 0.626 & 0.653 & 0.557 & 0.555 & -- \\
-Calib. offset & 0.990 & 0.989 & -- & -- & 0.861 \\
-Motion blur & 0.977 & 0.976 & -- & -- & 0.452 \\
-No camera & 0.946 & 0.964 & -- & -- & 0.036 \\
+Dropped points & 0.856 & 0.863 & 0.863 & 0.800 & 0.814 & -- \\
+No LiDAR & 0.062 & 0.059 & 0.224 & 0.000 & 0.000 & -- \\
+Depth error & 0.626 & 0.657 & 0.653 & 0.557 & 0.555 & -- \\
+Calib. offset & 0.990 & 0.987 & 0.989 & -- & -- & 0.861 \\
+Motion blur & 0.977 & 0.969 & 0.976 & -- & -- & 0.452 \\
+No camera & 0.946 & 0.946 & 0.964 & -- & -- & 0.036 \\
 \bottomrule
 \end{tabular}

@@ -63,3 +63,16 @@
 [PETR | calib_1deg | seed 67] val (1231 samples) | mAP 0.3758 | NDS 0.3740 | time 232s
 [PETR | calib_3deg | seed 67] val (1231 samples) | mAP 0.2801 | NDS 0.3015 | time 238s
 [BEVFusion + Modality Dropout fp16 export | clean | seed 67] val (1231 samples) | mAP 0.6941 | NDS 0.7178 | time 334s
+[BEVFusion fine-tuned (no dropout) | clean | seed 67] val (1231 samples) | mAP 0.6960 | NDS 0.7191 | time 336s
+[BEVFusion fine-tuned (no dropout) | points_drop_70 | seed 67] val (1231 samples) | mAP 0.6268 | NDS 0.6655 | time 260s
+[BEVFusion fine-tuned (no dropout) | points_drop_80 | seed 67] val (1231 samples) | mAP 0.5839 | NDS 0.6370 | time 252s
+[BEVFusion fine-tuned (no dropout) | points_drop_90 | seed 67] val (1231 samples) | mAP 0.4888 | NDS 0.5602 | time 245s
+[BEVFusion fine-tuned (no dropout) | depth_0.1 | seed 67] val (1231 samples) | mAP 0.6421 | NDS 0.6858 | time 342s
+[BEVFusion fine-tuned (no dropout) | depth_0.3 | seed 67] val (1231 samples) | mAP 0.3287 | NDS 0.4248 | time 342s
+[BEVFusion fine-tuned (no dropout) | depth_0.5 | seed 67] val (1231 samples) | mAP 0.1921 | NDS 0.3068 | time 344s
+[BEVFusion fine-tuned (no dropout) | calib_1deg | seed 67] val (1231 samples) | mAP 0.6920 | NDS 0.7168 | time 333s
+[BEVFusion fine-tuned (no dropout) | calib_3deg | seed 67] val (1231 samples) | mAP 0.6697 | NDS 0.7033 | time 337s
+[BEVFusion fine-tuned (no dropout) | blur_6px | seed 67] val (1231 samples) | mAP 0.6658 | NDS 0.7025 | time 341s
+[BEVFusion fine-tuned (no dropout) | blur_13px | seed 67] val (1231 samples) | mAP 0.6472 | NDS 0.6915 | time 350s
+[BEVFusion fine-tuned (no dropout) | no_lidar | seed 67] val (1231 samples) | mAP 0.0028 | NDS 0.0427 | time 235s
+[BEVFusion fine-tuned (no dropout) | no_camera | seed 67] val (1231 samples) | mAP 0.6237 | NDS 0.6803 | time 331s

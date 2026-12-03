@@ -1,7 +1,7 @@
-,BEVFusion,BEVFusion + Modality Dropout,BEVFusion LiDAR-only,CenterPoint,PETR
-Dropped points,0.8562,0.8627,0.7997,0.8135,
-No LiDAR,0.0616,0.2239,0.0000,0.0000,
-Depth error,0.6259,0.6528,0.5570,0.5549,
-Calib. offset,0.9903,0.9889,,,0.8605
-Motion blur,0.9770,0.9761,,,0.4522
-No camera,0.9459,0.9639,,,0.0364
+,BEVFusion,BEVFusion fine-tuned (no dropout),BEVFusion + Modality Dropout,BEVFusion LiDAR-only,CenterPoint,PETR
+Dropped points,0.8562,0.8634,0.8627,0.7997,0.8135,
+No LiDAR,0.0616,0.0594,0.2239,0.0000,0.0000,
+Depth error,0.6259,0.6570,0.6528,0.5570,0.5549,
+Calib. offset,0.9903,0.9874,0.9889,,,0.8605
+Motion blur,0.9770,0.9693,0.9761,,,0.4522
+No camera,0.9459,0.9460,0.9639,,,0.0364
